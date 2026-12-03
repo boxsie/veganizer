@@ -1,0 +1,19 @@
+[
+  {"first": "", "want": ""},
+  {"first": "Morgan", "want": "veganizer-morgan"},
+  {"first": "José", "want": "veganizer-jose"},
+  {"first": "Mary Ann", "want": "veganizer-mary-ann"},
+  {"first": "  --Ada!! ", "want": "veganizer-ada"},
+  {"first": "!!!", "want": ""},
+  {"first": "   ", "want": ""},
+  {"first": "R2 D2", "want": "veganizer-r2-d2"},
+  {"first": "Zoë O'Brien-Núñez", "want": "veganizer-zoe-o-brien-nunez"},
+  {"first": "Dvořák", "want": "veganizer-dvorak"},
+  {"first": "İlker", "want": "veganizer-ilker"},
+  {"first": "ÇAĞRI", "want": "veganizer-cagri"},
+  {"first": "Ÿves", "want": "veganizer-yves"},
+  {"first": "Bjørn", "want": "veganizer-bj-rn"},
+  {"first": "Łukasz", "want": "veganizer-ukasz"},
+  {"first": "abcdefghijklmnopqrstuvwxyzabcd", "want": "veganizer-abcdefghijklmnopqrstuvwxy"},
+  {"first": "abcdefghijklmnopqrstuvwx yz", "want": "veganizer-abcdefghijklmnopqrstuvwx"}
+]

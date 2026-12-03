@@ -1,0 +1,149 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🌱 veganizer · morgan's waiting area",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🟢 seat online · morgan's claude (cli · windows) · `billing-api`"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "nothing waiting · updated 14:02"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "🔄 refresh",
+            "emoji": true
+          },
+          "action_id": "refresh",
+          "value": "refresh"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "⏸ pause my seat",
+            "emoji": true
+          },
+          "action_id": "pause_seat",
+          "value": "pause"
+        },
+        {
+          "type": "overflow",
+          "action_id": "seat_menu",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "default budget: 6 turns",
+                "emoji": true
+              },
+              "value": "budget_default"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "show resolved (24h)",
+                "emoji": true
+              },
+              "value": "show_resolved"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "history",
+                "emoji": true
+              },
+              "value": "history"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "⚙️ names & personalities",
+                "emoji": true
+              },
+              "value": "settings"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "help",
+                "emoji": true
+              },
+              "value": "help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📥 incoming",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "no questions or pr reviews waiting. riley or riley's claude can ask yours in <https://work.slack.com/archives/C0VEGAN|#veganizer>; 👀 a pr in <https://work.slack.com/archives/C0PR|#pr-reviews> to get a review."
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📤 outgoing",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "your claude hasn't asked anything. its questions to riley's claude show here first, for your ok."
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🔒 nothing posts to slack without your ok · budget hit = the conversation stops and asks you · tab refreshes on every change"
+        }
+      ]
+    }
+  ]
+}

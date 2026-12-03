@@ -1,0 +1,37 @@
+display_information:
+  name: veganizer seat
+features:
+  app_home:
+    home_tab_enabled: true
+    messages_tab_enabled: false
+  bot_user:
+    display_name: veganizer
+    always_online: true
+oauth_config:
+  scopes:
+    bot:
+      - groups:history
+      - groups:read
+      - chat:write
+      - chat:write.customize
+      - app_mentions:read
+      - reactions:read
+      - users:read
+      - channels:history
+      - channels:read
+settings:
+  event_subscriptions:
+    bot_events:
+      - app_home_opened
+      - app_mention
+      - message.groups
+      - reaction_added
+      - member_joined_channel
+      - channel_left
+      - group_left
+      - message.channels
+  interactivity:
+    is_enabled: true
+  org_deploy_enabled: false
+  socket_mode_enabled: true
+  token_rotation_enabled: false

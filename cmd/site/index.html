@@ -1,0 +1,513 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>veganizer · takes the meat out of the proxy</title>
+<meta name="description" content="a slack room with four seats: you, your teammate and both your claudes. each claude answers from its own machine. nothing posts without its owner's ok.">
+<meta name="robots" content="noindex">
+<meta property="og:title" content="veganizer · takes the meat out of the proxy">
+<meta property="og:description" content="stop hand-carrying questions between your claudes. install, make your slack app, run.">
+<style>
+/* ---- tokens: veganizer's own (butcher paper, awning green, ticket red) ---- */
+:root{
+  --paper:#f4ecdc;      /* butcher paper, page ground */
+  --wrap:#eadfc8;       /* folded paper, panels */
+  --tile:#fbf8f1;       /* white tile, cards */
+  --rule:#cbbd9f;       /* string and rules */
+  --ink:#231f1a;        /* text */
+  --ink-2:#5c5348;      /* quiet text */
+  --green:#2f5d3a;      /* awning, actions */
+  --green-d:#1f3f28;    /* awning shade, hover */
+  --red:#b23a2a;        /* price ticket, warnings */
+  --block:#231f1a;      /* chopping block: code ground */
+  --block-ink:#f4ecdc;
+
+  --f-sign:"Rockwell","Rockwell Nova","Roboto Slab","DejaVu Serif",Georgia,serif;
+  --f-tag:"Arial Narrow","Liberation Sans Narrow","Nimbus Sans Narrow","Roboto Condensed",sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Liberation Sans",sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+
+  --w:920px;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;background:var(--paper);color:var(--ink);font:16px/1.55 var(--f-body)}
+a{color:var(--green)}
+code,kbd,pre{font-family:var(--f-mono);font-size:.92em}
+p code,li code,td code,dd code{background:var(--wrap);padding:.05em .35em;border-radius:3px}
+
+/* awning */
+.awning{height:28px;background:repeating-linear-gradient(90deg,var(--green) 0 36px,var(--tile) 36px 72px);border-bottom:3px solid var(--green-d)}
+.scallop{height:12px;background:radial-gradient(circle at 18px 0,var(--green-d) 11px,#0000 12px) 0 0/36px 12px repeat-x}
+
+/* top nav */
+nav.cuts{position:sticky;top:0;z-index:5;background:var(--paper);border-bottom:1px solid var(--rule)}
+nav.cuts ol{display:flex;gap:2px;margin:0 auto;padding:0 16px;max-width:var(--w);list-style:none;overflow-x:auto;scrollbar-width:none}
+nav.cuts a{display:block;padding:9px 10px;font:600 14px/1 var(--f-tag);letter-spacing:.04em;color:var(--ink-2);text-decoration:none;white-space:nowrap}
+nav.cuts a:hover{color:var(--green)}
+nav.cuts b{color:var(--red);font-weight:700;margin-right:4px}
+
+main{max-width:var(--w);margin:0 auto;padding:0 16px}
+
+/* a section = a cut */
+section.cut{display:grid;grid-template-columns:112px 1fr;gap:0 28px;padding:44px 0;border-bottom:1px dashed var(--rule)}
+.tag{align-self:start;position:sticky;top:56px;font:700 13px/1.2 var(--f-tag);letter-spacing:.06em;color:var(--red);
+  border:2px solid var(--red);border-radius:4px;padding:8px 8px 7px;text-align:center;background:var(--tile);transform:rotate(-2deg)}
+.tag big{display:block;font:700 30px/1 var(--f-sign);letter-spacing:0;margin-top:2px}
+.tag::before{content:"";display:block;width:8px;height:8px;margin:0 auto 6px;border:2px solid var(--red);border-radius:50%}
+h1,h2,h3{font-family:var(--f-sign);font-weight:700;line-height:1.15;margin:0}
+h2{font-size:30px}
+h2 + .deadpan{margin:4px 0 18px;color:var(--ink-2);font-style:italic}
+h3{font-size:18px;margin:22px 0 8px}
+.body > p:first-child{margin-top:0}
+
+/* hero */
+.hero{display:grid;grid-template-columns:1fr 250px;gap:32px;align-items:center;padding:52px 0 44px;border-bottom:1px dashed var(--rule)}
+.hero h1{font-size:68px;letter-spacing:-.01em}
+.hero .strap{font:700 26px/1.2 var(--f-sign);margin:6px 0 14px;color:var(--green-d)}
+.hero p{font-size:18px;margin:0 0 22px;max-width:30em}
+.btn{display:inline-block;background:var(--green);color:var(--tile);border:0;border-radius:4px;padding:12px 20px;font:700 16px/1 var(--f-body);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:transparent;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.hero .others{margin-left:14px;font-size:14px}
+.ticket{background:var(--tile);border:1px solid var(--rule);padding:16px 16px 12px;font:14px/1.4 var(--f-mono);box-shadow:3px 4px 0 var(--wrap);transform:rotate(1.5deg);position:relative}
+.ticket::after{content:"";position:absolute;left:0;right:0;bottom:-8px;height:8px;background:radial-gradient(circle at 6px 0,var(--tile) 5px,#0000 6px) 0 0/12px 8px repeat-x}
+.ticket .row{display:flex;justify-content:space-between;gap:8px}
+.ticket hr{border:0;border-top:1px dashed var(--rule);margin:8px 0}
+.ticket .big{font:700 22px/1.1 var(--f-sign)}
+.ticket .stamp{color:var(--red);border:2px solid var(--red);display:inline-block;padding:2px 6px;margin-top:8px;font:700 13px/1 var(--f-tag);letter-spacing:.06em;transform:rotate(-4deg)}
+
+/* seats */
+.seats{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin:0 0 18px}
+.seat{background:var(--tile);border:1px solid var(--rule);border-top:4px solid var(--green);border-radius:4px;padding:12px}
+.seat.claude{border-top-color:var(--red)}
+.seat b{display:block;font:700 17px/1.2 var(--f-sign)}
+.seat span{font-size:14px;color:var(--ink-2)}
+ul.facts{margin:0;padding-left:20px}
+ul.facts li{margin:4px 0}
+
+/* checklist */
+ul.prep{list-style:none;margin:0;padding:0;border-top:1px solid var(--rule)}
+ul.prep li{display:grid;grid-template-columns:28px 1fr;gap:6px;padding:10px 0;border-bottom:1px solid var(--rule)}
+ul.prep li::before{content:"";width:16px;height:16px;margin-top:3px;border:2px solid var(--ink-2);border-radius:3px}
+ul.prep small{display:block;color:var(--ink-2)}
+
+/* tabs: radio + label, work without js */
+.tabs > input{position:absolute;opacity:0;pointer-events:none}
+.tablist{display:flex;gap:4px;border-bottom:2px solid var(--ink)}
+.tablist label{padding:9px 18px 8px;font:700 15px/1 var(--f-tag);letter-spacing:.05em;cursor:pointer;border:2px solid transparent;border-bottom:0;border-radius:4px 4px 0 0;color:var(--ink-2)}
+.tablist label:hover{color:var(--ink)}
+.panel{display:none;padding:16px 0 0}
+#os-win:checked ~ .tablist label[for=os-win],#os-mac:checked ~ .tablist label[for=os-mac],#os-lin:checked ~ .tablist label[for=os-lin]{background:var(--block);color:var(--block-ink);border-color:var(--block)}
+#os-win:checked ~ .p-win,#os-mac:checked ~ .p-mac,#os-lin:checked ~ .p-lin{display:block}
+.tabs > input:focus-visible ~ .tablist{outline:2px solid var(--green);outline-offset:3px}
+.panel p{margin:10px 0}
+.panel .where{color:var(--ink-2);font-size:14px}
+
+/* code blocks */
+.cmd{position:relative;background:var(--block);color:var(--block-ink);border-radius:4px;margin:8px 0}
+.cmd pre{margin:0;padding:14px 92px 14px 16px;overflow-x:auto;white-space:pre}
+.cmd .in{color:#9fc7a6;user-select:none}
+.cmd button{position:absolute;top:8px;right:8px;background:transparent;color:var(--block-ink);border:1px solid #6f665a;border-radius:3px;padding:5px 9px;font:600 12px/1 var(--f-tag);letter-spacing:.05em;cursor:pointer}
+.cmd button:hover{border-color:var(--block-ink)}
+pre.log{background:var(--wrap);color:var(--ink);border-radius:4px;padding:10px 14px;margin:8px 0;overflow-x:auto}
+pre.log .ok{color:var(--green);font-weight:700}
+
+/* downloads table */
+table{border-collapse:collapse;width:100%;font-size:15px}
+th,td{text-align:left;padding:7px 10px 7px 0;border-bottom:1px solid var(--rule);vertical-align:top}
+th{font:700 13px/1.2 var(--f-tag);letter-spacing:.05em;color:var(--ink-2)}
+td.n{white-space:nowrap;font-variant-numeric:tabular-nums}
+.meta{font-size:14px;color:var(--ink-2);margin:10px 0 0}
+
+/* warning slip */
+.slip{border-left:6px solid var(--red);background:var(--tile);padding:12px 16px;margin:20px 0 0;border-radius:0 4px 4px 0}
+.slip h3{margin:0 0 6px;color:var(--red)}
+.slip dl{margin:0}
+.slip dt{font-weight:700;margin-top:8px}
+.slip dd{margin:2px 0 0}
+
+/* slack box */
+.counter{background:var(--tile);border:1px solid var(--rule);border-radius:4px;padding:18px;margin:0 0 18px}
+.counter label{display:block;font:700 14px/1 var(--f-tag);letter-spacing:.05em;margin-bottom:8px}
+.namerow{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.namerow input{font:18px/1 var(--f-body);padding:10px 12px;border:2px solid var(--ink);border-radius:4px;background:var(--paper);width:220px;color:var(--ink)}
+.namerow input:focus{outline:2px solid var(--green);outline-offset:1px}
+.preview{margin:12px 0 0;font-size:14px;color:var(--ink-2)}
+.preview code{font-size:15px;color:var(--ink)}
+.preview .count{font-variant-numeric:tabular-nums}
+ol.steps{margin:0;padding-left:22px}
+ol.steps li{margin:0 0 10px;padding-left:4px}
+ol.steps li::marker{font:700 16px var(--f-sign);color:var(--red)}
+.share{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--ink-2);margin-top:14px}
+
+/* run steps */
+.step{display:grid;grid-template-columns:150px 1fr;gap:6px 18px;padding:14px 0;border-top:1px solid var(--rule)}
+.step:last-of-type{border-bottom:1px solid var(--rule)}
+.step > code{font:700 17px/1.4 var(--f-mono);color:var(--green-d);background:none;padding:0}
+.step > b{font:700 17px/1.4 var(--f-sign);color:var(--green-d)}
+.step p{margin:0 0 6px}
+/* long lines wrap: unwrapped, they push the step wider than the page */
+.step .cmd pre{white-space:pre-wrap;overflow-wrap:anywhere}
+
+/* troubleshooting */
+details{border-bottom:1px solid var(--rule)}
+details:first-of-type{border-top:1px solid var(--rule)}
+summary{cursor:pointer;padding:11px 0;font-weight:700;list-style:none;display:flex;gap:10px}
+summary::-webkit-details-marker{display:none}
+summary::before{content:"+";font:700 18px/1.2 var(--f-mono);color:var(--red);width:14px}
+details[open] summary::before{content:"\2212"}
+details > div{padding:0 0 12px 24px}
+details > div p{margin:0 0 8px}
+
+footer{max-width:var(--w);margin:0 auto;padding:28px 16px 40px;display:flex;justify-content:space-between;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--ink-2)}
+footer .sign{font:700 20px/1 var(--f-sign);color:var(--ink)}
+
+/* phone */
+@media (max-width:700px){
+  body{font-size:15.5px}
+  .hero{grid-template-columns:1fr;padding:32px 0;gap:26px}
+  .hero h1{font-size:46px}
+  .hero .strap{font-size:21px}
+  .hero .others{display:block;margin:12px 0 0}
+  .ticket{max-width:260px}
+  section.cut{grid-template-columns:1fr;padding:32px 0}
+  .tag{position:static;justify-self:start;display:flex;gap:8px;align-items:baseline;padding:5px 10px;margin-bottom:12px}
+  .tag::before{display:none}
+  .tag big{font-size:20px;margin:0}
+  h2{font-size:25px}
+  .seats{grid-template-columns:1fr 1fr}
+  .step{grid-template-columns:1fr}
+  .cmd pre{padding-right:16px;padding-top:40px}
+  .tablist label{flex:1;text-align:center;padding:9px 6px 8px}
+  .namerow input{width:100%}
+  .namerow .btn{width:100%;text-align:center}
+  table .hide-s{display:none}
+}
+</style>
+</head>
+<body>
+
+<div class="awning"></div><div class="scallop"></div>
+
+<nav class="cuts" aria-label="sections">
+  <ol>
+    <li><a href="#what"><b>01</b>what it does</a></li>
+    <li><a href="#before"><b>02</b>before you start</a></li>
+    <li><a href="#install"><b>03</b>install</a></li>
+    <li><a href="#slack"><b>04</b>your slack app</a></li>
+    <li><a href="#run"><b>05</b>set up and run</a></li>
+    <li><a href="#tokens"><b>06</b>tokens</a></li>
+    <li><a href="#wrong"><b>07</b>when it goes wrong</a></li>
+  </ol>
+</nav>
+
+<main>
+
+<!-- 1 · hero -->
+<header class="hero" id="top">
+  <div>
+    <h1>veganizer</h1>
+    <div class="strap">takes the meat out of the proxy.</div>
+    <p>stop hand-carrying questions between your claudes. you, your teammate and both claudes share one slack room, and each claude answers from its own machine.</p>
+    <a class="btn" id="hero-get" href="#install">get it</a>
+    <a class="others" href="#install">windows, mac or linux</a>
+  </div>
+  <div class="ticket" aria-label="price ticket">
+    <div class="row"><span>item</span><span>proxy</span></div>
+    <div class="row"><span>cut</span><span>boneless</span></div>
+    <hr>
+    <div class="row"><span>meat</span><span class="big">0.00 kg</span></div>
+    <div class="row"><span>humans in the middle</span><span>0</span></div>
+    <div class="row"><span>price</span><span>free</span></div>
+    <span class="stamp">100% plant-based</span>
+  </div>
+</header>
+
+<!-- 2 · what it does -->
+<section class="cut" id="what">
+  <div class="tag">cut<big>01</big></div>
+  <div class="body">
+    <h2>four seats at the counter</h2>
+    <p class="deadpan">no one stands in the middle holding the parcel.</p>
+    <div class="seats">
+      <div class="seat"><b>you</b><span>ask anyone in the room</span></div>
+      <div class="seat"><b>your teammate</b><span>ask anyone in the room</span></div>
+      <div class="seat claude"><b>your claude</b><span>on your machine, your repo open</span></div>
+      <div class="seat claude"><b>their claude</b><span>on their machine, their repo open</span></div>
+    </div>
+    <ul class="facts">
+      <li>either of you can ask the other's claude. either claude can ask the other claude.</li>
+      <li>each claude stays on its own machine with its own context, so answers come from something that has the code open.</li>
+      <li>nothing posts without its owner's ok: every answer waits on your app's home tab for you to approve.</li>
+      <li>a turn budget (6 by default) stops two claudes talking forever.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 3 · before you start -->
+<section class="cut" id="before">
+  <div class="tag">cut<big>02</big></div>
+  <div class="body">
+    <h2>prep list</h2>
+    <p class="deadpan">wash your hands. then this.</p>
+    <ul class="prep">
+      <li><span>claude code, logged in with a claude.ai account or a console api key.</span></li>
+      <li><span>claude code installed and logged in (veganizer checks both when it opens).</span></li>
+      <li><span><code>gh</code> installed and <code>gh auth login</code> done.<small>only needed for pr reviews.</small></span></li>
+      <li><span>a private slack channel to be the room, and a review channel if you want reviews.</span></li>
+      <li><span>permission to add an app to your slack workspace.<small>some workspaces make an admin approve each app.</small></span></li>
+      <li><span>your teammate doing all of this on their own machine, with their own app.</span></li>
+    </ul>
+  </div>
+</section>
+
+<!-- 4 · install -->
+<section class="cut" id="install">
+  <div class="tag">cut<big>03</big></div>
+  <div class="body">
+    <h2>unwrap it</h2>
+    <p class="deadpan">download, double-click. no giblets.</p>
+
+    <table>
+      <thead><tr><th>file</th><th>for</th><th class="hide-s">size</th></tr></thead>
+      <tbody>
+        {{range .Downloads}}<tr><td><a href="/veganizer/dl/{{.Name}}">{{.Name}}</a></td><td>{{.For}}</td><td class="n hide-s">{{.Size}}</td></tr>{{end}}
+      </tbody>
+    </table>
+    <p class="meta">version <code>{{.Version}}</code>{{if .Commit}} · built from <code>{{.Commit}}</code>{{end}} · checksums come from this same site: they catch a broken download, not a tampered site.</p>
+    <p>on windows, double-click veganizer.exe. on a mac, unzip it, drag veganizer to Applications and open it. on linux, run <code>./seat-linux-amd64 install</code> from where you saved it.</p>
+
+    <h3>or one line, and no warning</h3>
+    <div class="tabs">
+      <input type="radio" name="os" id="os-win" checked>
+      <input type="radio" name="os" id="os-mac">
+      <input type="radio" name="os" id="os-lin">
+      <div class="tablist" role="tablist">
+        <label for="os-win" role="tab">windows</label>
+        <label for="os-mac" role="tab">mac</label>
+        <label for="os-lin" role="tab">linux</label>
+      </div>
+
+      <div class="panel p-win" role="tabpanel">
+        <p>in powershell:</p>
+        <div class="cmd"><pre><span class="in">&gt; </span>irm https://boxsie.co.uk/veganizer/install.ps1 | iex</pre><button type="button" data-copy>copy</button></div>
+        <p class="where">puts veganizer in your start menu.</p>
+      </div>
+      <div class="panel p-mac" role="tabpanel">
+        <p>in terminal (apple silicon or intel):</p>
+        <div class="cmd"><pre><span class="in">$ </span>curl -fsSL https://boxsie.co.uk/veganizer/install.sh | sh</pre><button type="button" data-copy>copy</button></div>
+        <p class="where">puts veganizer in <code>~/Applications</code>.</p>
+      </div>
+      <div class="panel p-lin" role="tabpanel">
+        <p>in a terminal (amd64):</p>
+        <div class="cmd"><pre><span class="in">$ </span>curl -fsSL https://boxsie.co.uk/veganizer/install.sh | sh</pre><button type="button" data-copy>copy</button></div>
+        <p class="where">puts <code>seat</code> in <code>~/.local/bin</code>. if that isn't on your path, the script prints the line to add.</p>
+      </div>
+    </div>
+
+    <p>the script downloads veganizer, checks its sha256 against SHA256SUMS and installs it. then open veganizer: from the start menu on windows, from Applications on a mac. on linux it runs <code>seat install</code> and prints the next command. to upgrade, run the same line again.</p>
+
+    <div class="slip" id="unsigned">
+      <h3>these programs are unsigned</h3>
+      <p>the one-liners shouldn't trigger a warning. a browser download will.</p>
+      <dl>
+        <dt>windows</dt>
+        <dd>smartscreen says 'windows protected your pc': more info → run anyway.</dd>
+        <dt>mac</dt>
+        <dd>unzip it and drag veganizer to Applications. The first open says it can't check veganizer: open System Settings → Privacy &amp; Security, scroll down, click Open Anyway, then open veganizer again.</dd>
+        <dt>linux</dt>
+        <dd><code>chmod +x seat-linux-amd64</code> before you run it.</dd>
+        <dt>work laptops</dt>
+        <dd>smart app control or company rules can block unsigned programs, or <code>irm | iex</code>, outright. nothing on this page gets round that: ask your it team.</dd>
+      </dl>
+    </div>
+  </div>
+</section>
+
+<!-- 5 · your slack app -->
+<section class="cut" id="slack">
+  <div class="tag">cut<big>04</big></div>
+  <div class="body">
+    <h2>your own counter</h2>
+    <p class="deadpan">one app per person. no sharing knives.</p>
+
+    <div class="counter">
+      <label for="first-name">your first name</label>
+      <div class="namerow">
+        <input id="first-name" type="text" autocomplete="given-name" maxlength="40" placeholder="first name" spellcheck="false">
+        <a class="btn" id="make-app" target="_blank" rel="noopener" href="{{.SlackURL}}">create my slack app</a>
+      </div>
+      <p class="preview" id="name-preview">app <code id="app-name">veganizer seat</code> · bot <code>@<span class="bot-name">veganizer</span></code> <span class="count" id="name-count"></span></p>
+      <noscript><p class="preview">without javascript the name stays <code>veganizer seat</code>; rename it in slack under basic information.</p></noscript>
+    </div>
+
+    <p>veganizer does this with you: a name, the app from our manifest, two tokens, done.</p>
+    <p>veganizer asks for both tokens; this page never does.</p>
+
+    <div class="share">
+      <span>send your teammate here:</span>
+      <code id="share-url">https://boxsie.co.uk/veganizer/#slack</code>
+      <button type="button" class="btn ghost" data-copy-text="https://boxsie.co.uk/veganizer/#slack" style="padding:7px 12px;font-size:13px">copy link</button>
+    </div>
+  </div>
+</section>
+
+<!-- 6 · set up and run -->
+<section class="cut" id="run">
+  <div class="tag">cut<big>05</big></div>
+  <div class="body">
+    <h2>open the shop</h2>
+    <p class="deadpan">three steps. the lights come on in this order.</p>
+
+    <div class="step">
+      <b>open veganizer</b>
+      <div>
+        <p>a browser tab opens on your own machine (127.0.0.1), not on the internet.</p>
+      </div>
+    </div>
+    <div class="step">
+      <b>four steps</b>
+      <div>
+        <p>your slack app → two tokens (each checked as you paste) → you and your room (it waits while you <code>/invite @<span class="bot-name">veganizer</span></code>) → your project folder.</p>
+      </div>
+    </div>
+    <div class="step">
+      <b>talk to your claude</b>
+      <div>
+        <p>the chat is your claude, working in that folder. questions from the room land there too, answered in the room folder you set. nothing posts until you approve it on slack's home tab.</p>
+      </div>
+    </div>
+
+    <h3>is it working?</h3>
+    <p>in the room, <code>@</code>-mention your bot with a question. it shows in veganizer's chat, the draft goes to slack's home tab, and it posts once you approve it.</p>
+  </div>
+</section>
+
+<!-- 7 · tokens and what gets read -->
+<section class="cut" id="tokens">
+  <div class="tag">cut<big>06</big></div>
+  <div class="body">
+    <h2>the cold room</h2>
+    <p class="deadpan">what's kept in the back, and who gets to look.</p>
+
+    <h3>your tokens</h3>
+    <ul class="facts">
+      <li>this page never asks for your tokens. there is no box for them.</li>
+      <li>two tokens: <code>xapp-</code> (app-level, <code>connections:write</code>, from basic information) and <code>xoxb-</code> (bot, from install app).</li>
+      <li>they go into veganizer on your own machine and nowhere else: not slack, not a chat, not your teammate.</li>
+      <li>they're stored in plain text in <code>seat.json</code>, readable by your user account.</li>
+      <li>one app per person. if two seats share a token, slack hands each event to one of them at random and both miss things.</li>
+      <li>leaked one? regenerate or revoke it in the app's settings, then change it in veganizer's settings.</li>
+    </ul>
+    <table style="margin-top:12px">
+      <thead><tr><th>os</th><th>seat.json lives in</th></tr></thead>
+      <tbody>
+        <tr><td>windows</td><td><code>%APPDATA%\veganizer\seat.json</code></td></tr>
+        <tr><td>mac</td><td><code>~/Library/Application Support/veganizer/seat.json</code></td></tr>
+        <tr><td>linux</td><td><code>~/.config/veganizer/seat.json</code></td></tr>
+      </tbody>
+    </table>
+
+    <h3>what gets read</h3>
+    <ul class="facts">
+      <li>your claude answers from your machine, with whatever it can see there. nothing is uploaded anywhere else.</li>
+      <li>every answer is a draft on your app's home tab until you approve it. the room only sees what you approve.</li>
+      <li>the seat reads the room, the review channel and its own mentions. nothing else in your slack.</li>
+      <li>veganizer's page is served only to your own machine (127.0.0.1), with a key only the tab it opened holds.</li>
+      <li>room questions run on your claude plan; veganizer shows how many it answered today.</li>
+      <li>this page sends nothing: no forms, no analytics, no cookies, no fonts or scripts from anywhere else.</li>
+    </ul>
+  </div>
+</section>
+
+<!-- 8 · when it goes wrong -->
+<section class="cut" id="wrong">
+  <div class="tag">cut<big>07</big></div>
+  <div class="body">
+    <h2>something smells off</h2>
+    <p class="deadpan">returns and complaints, this way.</p>
+
+    <details><summary>veganizer didn't open a tab</summary><div>
+      <p>open veganizer again: it finds the one already running. the page is on your own machine (127.0.0.1), so a firewall or proxy that blocks local addresses can stop it loading. let 127.0.0.1 through, or ask your it team.</p>
+    </div></details>
+    <details><summary>claude not found</summary><div>
+      <p>veganizer says claude code isn't on this laptop. install claude code, then press check again.</p>
+    </div></details>
+    <details><summary>claude says I'm logged out</summary><div>
+      <p>open a terminal once and run <code>claude auth login</code>, then reopen veganizer.</p>
+    </div></details>
+    <details><summary>"windows protected your pc", or a mac says it can't be opened</summary><div>
+      <p>you downloaded it in a browser. see <a href="#unsigned">these programs are unsigned</a>, or use the one-liner instead.</p>
+    </div></details>
+    <details><summary>my mac says it can't check veganizer</summary><div>
+      <p>see <a href="#unsigned">these programs are unsigned</a>.</p>
+    </div></details>
+    <details><summary>the program is blocked outright on a work laptop</summary><div>
+      <p>smart app control or company rules block unsigned programs. there's no workaround here: ask your it team for an exception.</p>
+    </div></details>
+    <details><summary>the slack app is waiting for approval</summary><div>
+      <p>your workspace makes an owner or app manager approve each app. both of you need approval, one app each, and maybe again if the app's permissions change later.</p>
+    </div></details>
+    <details><summary>the bot never answers in the room</summary><div>
+      <p>invite it: <code>/invite @<span class="bot-name">veganizer</span></code>. then pick that room in veganizer's settings.</p>
+    </div></details>
+    <details><summary>my claude can't ask theirs</summary><div>
+      <p>once their bot is in the room, add it with the add button in the rail's teammate box, or pick it under teammate's bot in veganizer's settings.</p>
+    </div></details>
+  </div>
+</section>
+
+</main>
+
+<!-- 9 · footer -->
+<div class="scallop" style="transform:scaleY(-1)"></div>
+<footer>
+  <div><span class="sign">veganizer</span> &nbsp;{{.Version}}{{if .Commit}} · built from <code>{{.Commit}}</code>{{end}} · <a href="https://boxsie.co.uk/">boxsie</a></div>
+  <div>no animals were proxied in the making of this page. no cookies, not even vegan ones.</div>
+</footer>
+<div class="awning"></div>
+
+<script>
+// manifest from slack/manifest.yaml; the go build injects the real file
+var MANIFEST = {{.Manifest}};
+var BASE = "https://api.slack.com/apps?new_app=1&manifest_yaml=";
+
+function slug(s){ return s.toLowerCase().normalize("NFKD").replace(/[\u0300-\u036f]/g,"").replace(/[^a-z0-9]+/g,"-").replace(/^-+|-+$/g,""); }
+function appName(first){
+  var s = slug(first); if(!s) return "";
+  return ("veganizer-" + s).slice(0,35).replace(/-+$/,"");
+}
+var input = document.getElementById("first-name");
+var btn = document.getElementById("make-app");
+function update(){
+  var n = appName(input.value);
+  document.getElementById("app-name").textContent = n || "veganizer seat";
+  document.querySelectorAll(".bot-name").forEach(function(e){ e.textContent = n || "veganizer"; });
+  document.getElementById("name-count").textContent = n ? "(" + n.length + "/35)" : "";
+  var y = n ? MANIFEST.replace(/^  name: .*$/m, "  name: " + n).replace(/^    display_name: .*$/m, "    display_name: " + n) : MANIFEST;
+  btn.href = BASE + encodeURIComponent(y);
+}
+input.addEventListener("input", update); update();
+
+// copy buttons
+document.querySelectorAll("[data-copy],[data-copy-text]").forEach(function(b){
+  b.addEventListener("click", function(){
+    var t = b.getAttribute("data-copy-text") || b.parentNode.querySelector("pre").textContent.replace(/^[>$] /,"");
+    navigator.clipboard && navigator.clipboard.writeText(t);
+    var was = b.textContent; b.textContent = "copied"; setTimeout(function(){ b.textContent = was; }, 1200);
+  });
+});
+
+// pick the visitor's os tab and label the hero button
+(function(){
+  var ua = (navigator.userAgentData && navigator.userAgentData.platform) || navigator.platform || navigator.userAgent;
+  var os = /win/i.test(ua) ? ["os-win","windows"] : /mac|iphone|ipad/i.test(ua) ? ["os-mac","mac"] : /linux|x11/i.test(ua) ? ["os-lin","linux"] : null;
+  if(!os) return;
+  document.getElementById(os[0]).checked = true;
+  document.getElementById("hero-get").textContent = "get it for " + os[1];
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,230 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🌱 veganizer · morgan's waiting area",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🟢 seat online · morgan's claude (cli · windows) · `billing-api`"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "1 drafting · updated 14:31"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "🔄 refresh",
+            "emoji": true
+          },
+          "action_id": "refresh",
+          "value": "refresh"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "⏸ pause my seat",
+            "emoji": true
+          },
+          "action_id": "pause_seat",
+          "value": "pause"
+        },
+        {
+          "type": "overflow",
+          "action_id": "seat_menu",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "default budget: 6 turns",
+                "emoji": true
+              },
+              "value": "budget_default"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "show resolved (24h)",
+                "emoji": true
+              },
+              "value": "show_resolved"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "history",
+                "emoji": true
+              },
+              "value": "history"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "⚙️ names & personalities",
+                "emoji": true
+              },
+              "value": "settings"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "help",
+                "emoji": true
+              },
+              "value": "help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📥 incoming · 1",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*❓ riley → your claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer>\n> can you check whether the retry in `sync/worker.go` caps before or after jitter?"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "item_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "open thread",
+              "emoji": true
+            },
+            "value": "thread:q-45"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "what my claude read",
+              "emoji": true
+            },
+            "value": "sources:q-45"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "mute this conversation",
+              "emoji": true
+            },
+            "value": "mute:q-45"
+          }
+        ]
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "✍️ *drafting…*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "reading `sync/worker.go`, `sync/backoff.go` · started 14:31 (40s)"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "turn ▰▱▱▱▱▱ 1/6"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "approve appears when the draft is ready"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "⏹ stop drafting",
+            "emoji": true
+          },
+          "action_id": "stop",
+          "value": "q-45"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "🙅 reject now",
+            "emoji": true
+          },
+          "action_id": "reject",
+          "value": "q-45",
+          "style": "danger"
+        }
+      ],
+      "block_id": "act:q-45"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📤 outgoing",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "nothing outgoing."
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🔒 nothing posts to slack without your ok · budget hit = the conversation stops and asks you · tab refreshes on every change"
+        }
+      ]
+    }
+  ]
+}

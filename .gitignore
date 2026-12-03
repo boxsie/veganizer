@@ -1,0 +1,11 @@
+/bin/
+/dist/
+*.exe
+.env
+seat.json
+app.json
+/state/
+.veganizer/
+.claude/
+.mcp.json
+*.log

@@ -1,0 +1,1 @@
+Review this checkout's pull request. Its diff is in .veganizer/pr.diff and its metadata, the title, body, base branch and head branch, is in .veganizer/pr.json. You may read files in the checkout for context. List your findings with file:line, blocking issues first. Keep it short.

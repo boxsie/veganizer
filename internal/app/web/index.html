@@ -1,0 +1,1787 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>veganizer · your seat</title>
+<style>
+:root{
+  --paper:#f4ecdc; --wrap:#eadfc8; --tile:#fbf8f1; --rule:#cbbd9f;
+  --ink:#231f1a; --ink-2:#5c5348; --green:#2f5d3a; --green-d:#1f3f28; --red:#b23a2a;
+  --block:#231f1a; --block-ink:#f4ecdc;
+  --f-sign:"Rockwell","Rockwell Nova","Roboto Slab","DejaVu Serif",Georgia,serif;
+  --f-tag:"Arial Narrow","Liberation Sans Narrow","Nimbus Sans Narrow","Roboto Condensed",sans-serif;
+  --f-body:system-ui,-apple-system,"Segoe UI",Roboto,"Liberation Sans",sans-serif;
+  --f-mono:ui-monospace,"SF Mono",Menlo,Consolas,"Liberation Mono",monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--paper);color:var(--ink);font:15px/1.5 var(--f-body)}
+a{color:var(--green)}
+code,.mono{font-family:var(--f-mono);font-size:.92em}
+code{background:var(--wrap);padding:.05em .35em;border-radius:3px}
+h1,h2,h3{font-family:var(--f-sign);font-weight:700;line-height:1.15;margin:0}
+
+/* app shell */
+.awning{height:14px;background:repeating-linear-gradient(90deg,var(--green) 0 28px,var(--tile) 28px 56px);border-bottom:3px solid var(--green-d)}
+.scallop{height:9px;background:radial-gradient(circle at 14px 0,var(--green-d) 8px,#0000 9px) 0 0/28px 9px repeat-x}
+header.bar{display:flex;align-items:center;gap:16px;max-width:1120px;margin:0 auto;padding:10px 24px 12px}
+header.bar h1{font-size:24px}
+header.bar h1 small{font:600 14px var(--f-tag);color:var(--ink-2);letter-spacing:.04em;margin-left:8px}
+header.bar .sp{flex:1}
+.dot{width:9px;height:9px;border-radius:50%;background:var(--green)}
+.gear{font:600 14px var(--f-tag);color:var(--ink-2);text-decoration:none;letter-spacing:.04em}
+
+.deadpan{margin:4px 0 18px;color:var(--ink-2);font-style:italic}
+.card{background:var(--tile);border:1px solid var(--rule);border-radius:6px;padding:18px 20px}
+.quiet{color:var(--ink-2);font-size:14px}
+
+/* the seat has stopped: [hidden] has to beat display:grid */
+.dead{background:#231f1acc;position:fixed;inset:0;display:grid;place-items:center;z-index:3}
+.dead[hidden]{display:none}
+.dead .card{max-width:440px;text-align:center}
+
+/* status strip */
+.strip{display:flex;align-items:center;gap:8px 18px;flex-wrap:wrap;max-width:1180px;margin:0 auto;padding:9px 24px;border-bottom:1px solid var(--rule);font-size:13px}
+.strip .brand{font:700 20px var(--f-sign)} .strip .brand small{font:600 13px var(--f-tag);color:var(--ink-2);letter-spacing:.04em;margin-left:6px}
+.strip .s{display:inline-flex;align-items:center;gap:6px;color:var(--ink-2)} .strip .s b{color:var(--ink);font-weight:700}
+.strip .s.bad,.strip .s.bad b{color:var(--red)} .strip .s.bad .dot{background:var(--red)}
+.strip .s.wait .dot{background:transparent;border:2px solid var(--ink-2)}
+.strip .sp{flex:1}
+/* all after slack moves to the second line together, ⚙ settings with it */
+.strip .rest{display:flex;flex:1 1 auto;align-items:center;flex-wrap:wrap;gap:8px 18px}
+
+/* buttons */
+main{max-width:1120px;margin:0 auto;padding:8px 24px 40px}
+.btn{display:inline-flex;align-items:center;gap:8px;background:var(--green);color:var(--tile);border:0;border-radius:4px;padding:11px 18px;font:700 15px/1 var(--f-body);text-decoration:none;cursor:pointer}
+.btn:hover{background:var(--green-d)}
+.btn.ghost{background:transparent;color:var(--green);box-shadow:inset 0 0 0 2px var(--green)}
+.btn.small{padding:7px 11px;font-size:13px}
+.btn.off{background:var(--rule);color:var(--ink-2);cursor:default}
+.link{font-size:14px}
+
+/* setup stepper */
+.rail{display:flex;gap:0;list-style:none;margin:6px 0 22px;padding:0;border-bottom:1px solid var(--rule)}
+.rail li{flex:1;padding:10px 4px 9px;font:700 14px/1.1 var(--f-tag);letter-spacing:.04em;color:var(--ink-2);border-bottom:3px solid transparent;margin-bottom:-1px}
+.rail li b{display:inline-block;width:22px;height:22px;line-height:20px;text-align:center;border:2px solid currentColor;border-radius:50%;margin-right:6px;font-size:12px}
+.rail li.now{color:var(--green-d);border-color:var(--green)}
+.rail li.done{color:var(--green)} .rail li.done b{background:var(--green);color:var(--tile);border-color:var(--green)}
+.step h2{font-size:30px}
+.cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+.cols3{display:grid;grid-template-columns:1.1fr 1fr;gap:18px}
+label.f{display:block;font:700 13px/1 var(--f-tag);letter-spacing:.05em;color:var(--ink-2);margin:0 0 6px}
+input.t{width:100%;font:15px var(--f-body);padding:10px 12px;border:1px solid var(--rule);border-radius:4px;background:#fff;color:var(--ink)}
+input.t.mono{font-family:var(--f-mono);font-size:14px}
+.field{display:flex;gap:8px}
+.field input{flex:1}
+.ok{color:var(--green);font-weight:600}
+.err{color:var(--red);font-weight:600}
+.row-btns{display:flex;gap:12px;align-items:center;margin-top:22px}
+.row-btns .sp{flex:1}
+ol.how{margin:10px 0 14px;padding-left:20px} ol.how li{margin:3px 0}
+.check{display:flex;gap:8px;align-items:flex-start;margin-top:10px;font-size:14px}
+.check .ic{flex:none;width:20px;height:20px;border-radius:50%;display:grid;place-items:center;font:700 12px/1 var(--f-body);color:var(--tile);background:var(--green)}
+.check.bad .ic{background:var(--red)}
+.check.spin .ic{background:transparent;border:2px dashed var(--ink-2)}
+
+/* fake slack crumbs: where the token lives */
+.slackui{display:grid;grid-template-columns:150px 1fr;border:1px solid #d5d5d5;border-radius:6px;overflow:hidden;font:12px/1.35 Lato,var(--f-body);background:#fff;color:#1d1c1d;margin:8px 0 4px}
+.slackui .side{background:#f8f8f8;border-right:1px solid #e2e2e2;padding:8px 0}
+.slackui .side div{padding:4px 10px;color:#616061}
+.slackui .side .h{font-weight:700;color:#1d1c1d;font-size:11px;text-transform:uppercase;letter-spacing:.03em;padding-top:8px}
+.slackui .side .hi{background:#1264a3;color:#fff;font-weight:700;outline:2px solid var(--red);outline-offset:-2px}
+.slackui .pane{padding:10px 12px}
+.slackui .pane .t{font-weight:900;font-size:14px;margin-bottom:6px}
+.slackui .tok{font-family:var(--f-mono);font-size:11px;background:#f4f4f4;border:1px solid #ddd;padding:4px 6px;border-radius:3px;display:flex;justify-content:space-between}
+.slackui .sbtn{display:inline-block;border:1px solid #bbb;border-radius:4px;padding:3px 8px;font-weight:700;margin-top:4px}
+.slackui .ring{outline:2px solid var(--red);outline-offset:2px;border-radius:4px}
+.callout{display:inline-block;font:700 11px/1 var(--f-tag);color:var(--tile);background:var(--red);padding:3px 5px;border-radius:2px;margin-left:6px;vertical-align:middle}
+
+/* setup's pick lists; .pick itself is further down, with the folder popover's */
+.step .pick div{cursor:pointer}
+.step .pick div.none{color:var(--ink-2);font-style:italic}
+.step .pick div.still{cursor:default}
+.step .pick .mono{overflow-wrap:anywhere;min-width:0}
+.pickgrid{display:grid;grid-template-columns:1fr 1fr;gap:18px 22px}
+.pickgrid > div{min-width:0}
+.pickgrid h3{font-size:17px;margin-bottom:4px}
+.pickgrid .why{font-size:13px;color:var(--ink-2);margin:0 0 8px}
+.search{margin-bottom:6px}
+
+/* invite block */
+.block{background:var(--block);color:var(--block-ink);font:18px/1 var(--f-mono);padding:16px 18px;border-radius:4px;display:flex;justify-content:space-between;align-items:center;gap:12px}
+.block span{min-width:0;overflow-wrap:anywhere}
+.block button{font:600 12px var(--f-tag);letter-spacing:.05em;background:transparent;color:var(--block-ink);border:1px solid #6b6155;border-radius:3px;padding:5px 9px;cursor:pointer}
+.watch{display:flex;gap:10px;align-items:center;margin-top:12px;color:var(--ink-2);font-size:14px}
+.pulse{width:10px;height:10px;border-radius:50%;background:var(--green);box-shadow:0 0 0 4px #2f5d3a33}
+
+/* what a failing claude wrote */
+.said{margin:10px 0 0;background:var(--block);color:var(--block-ink);padding:6px 9px;border-radius:3px;font:13px var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere;max-height:160px;overflow:auto}
+
+/* the display rules above would show what is [hidden] */
+.step [hidden]{display:none}
+
+/* where step 4's ✗ links land: shown once one is followed, and only on step 4 */
+.land{display:none;margin-top:18px}
+.land h3{margin:10px 0 4px}
+#step-4:not([hidden]) ~ .land:target{display:block}
+
+@media (max-width:1000px){
+  .cols,.cols3,.pickgrid{grid-template-columns:1fr}
+  .rail li{font-size:12px}
+}
+
+/* banners, the empty chat and the side rail's bits */
+.stat{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px dashed var(--rule)}
+.stat:last-of-type{border-bottom:0}
+.stat .dot{margin-top:6px;flex:none}
+.stat.wait .dot{background:transparent;border:2px solid var(--ink-2)}
+.stat b{display:block;font-size:15px}
+.stat span{font-size:13px;color:var(--ink-2)}
+.meter{font-family:var(--f-mono);letter-spacing:-1px}
+.empty{background:var(--tile);border:1px dashed var(--rule);border-radius:6px;padding:28px 20px;text-align:center}
+.empty .big{font:700 20px var(--f-sign)}
+.lock{font-size:12px;color:var(--ink-2);margin-top:14px}
+.banner{display:flex;gap:14px;align-items:center;border-radius:6px;padding:12px 16px;margin:0 0 18px;background:var(--tile);border:2px solid var(--red)}
+.banner .tag{font:700 12px/1.1 var(--f-tag);letter-spacing:.06em;color:var(--red);border:2px solid var(--red);border-radius:4px;padding:6px 8px;transform:rotate(-2deg);white-space:nowrap}
+.banner b{font-family:var(--f-sign);font-size:17px;display:block}
+.banner p{margin:2px 0 0;font-size:14px}
+.banner .sp{flex:1}
+.banner.green{border-color:var(--green)} .banner.green .tag{color:var(--green);border-color:var(--green)}
+
+/* chat */
+.strip .at{display:inline-flex;align-items:center;gap:6px}
+.fold{font-family:var(--f-mono);font-size:12px;background:var(--tile);border:1px solid var(--rule);border-radius:3px;padding:3px 7px;text-decoration:none;color:var(--ink)}
+.fold.on{border-color:var(--green);box-shadow:0 0 0 2px #2f5d3a33}
+.desk{max-width:1180px;display:grid;grid-template-columns:1fr 290px;gap:22px;align-items:start;padding-top:16px}
+.chat{display:flex;flex-direction:column;gap:10px;min-width:0}
+/* a wrapper the script fills or hides: what is in it lays out as its parent's */
+.rows{display:contents}
+.msg{max-width:88%;padding:9px 13px;border-radius:8px;font-size:15px}
+.msg .by{display:block;font:700 12px/1.2 var(--f-tag);letter-spacing:.04em;color:var(--ink-2);margin-bottom:3px}
+.msg.me{align-self:flex-end;background:var(--green);color:var(--tile)} .msg.me .by{color:#d7e3d6}
+.msg.cl{align-self:flex-start;background:var(--tile);border:1px solid var(--rule)}
+.words{white-space:pre-wrap;overflow-wrap:anywhere}
+.words pre{margin:6px 0;background:var(--block);color:var(--block-ink);padding:6px 9px;border-radius:3px;font:13px var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.words pre code{background:none;padding:0;font-size:1em}
+.tools{display:flex;flex-direction:column;gap:1px;margin:2px 0 6px;font:12px/1.5 var(--f-mono);color:var(--ink-2)}
+.tools:empty{display:none}
+.tools b{font-weight:600;color:var(--ink)} .tools .run{color:var(--green)}
+.caret{display:inline-block;width:8px;height:15px;background:var(--ink);vertical-align:-2px}
+.perm,.draftcard,.room,.ended{border-radius:8px;padding:11px 14px;background:var(--tile);position:relative}
+.perm{border:2px solid var(--ink);display:grid;grid-template-columns:auto 1fr;gap:8px 12px;align-items:start;max-width:88%}
+.perm pre{margin:4px 0;background:var(--block);color:var(--block-ink);padding:6px 9px;border-radius:3px;font:13px var(--f-mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.perm .acts,.draftcard .acts,.ended .acts{grid-column:1/-1;display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-top:6px}
+.acts .sp{flex:1}
+.tag{font:700 11px/1.1 var(--f-tag);letter-spacing:.06em;color:var(--red);border:2px solid var(--red);border-radius:4px;padding:4px 6px;transform:rotate(-2deg);display:inline-block;background:var(--tile);white-space:nowrap}
+.perm .tag{color:var(--ink);border-color:var(--ink)}
+.room{border:2px dashed var(--red);background:#fbf1ea;max-width:92%}
+.room .tag{position:absolute;top:-11px;left:12px}
+.room .by,.draftcard .by{display:block;font-size:13px;margin:4px 0 4px}
+.room blockquote{margin:4px 0;padding-left:10px;border-left:3px solid var(--red);font-size:15px}
+.draftcard{border:1px solid var(--rule);border-left:4px solid var(--red);max-width:92%}
+.dtext{background:#fff;border:1px dashed var(--rule);border-radius:4px;padding:8px 10px;font-size:15px}
+.ended{border:2px solid var(--red);display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ended b{display:block} .ended p{margin:0;color:var(--ink-2);font-size:14px}
+.aslink{background:none;border:0;padding:0;font:14px var(--f-body);color:var(--green);text-decoration:underline;cursor:pointer}
+.btn.ghost.red-o{color:var(--red);box-shadow:inset 0 0 0 2px var(--red)}
+.composer{position:sticky;bottom:0;display:flex;gap:8px;align-items:flex-end;background:var(--paper);padding:10px 0 6px;border-top:1px solid var(--rule);margin-top:6px}
+.composer textarea{flex:1;min-height:46px;font:15px var(--f-body);padding:10px 12px;border:1px solid var(--rule);border-radius:6px;background:#fff;resize:none}
+.composer.off textarea{background:var(--wrap)}
+.rail2{background:var(--tile);border:1px solid var(--rule);border-radius:6px;padding:4px 14px 14px;position:sticky;top:10px}
+.rail2 h3{font:700 12px/1 var(--f-tag);letter-spacing:.06em;text-transform:uppercase;color:var(--ink-2);margin:14px 0 6px;display:flex;gap:6px;align-items:center}
+.rail2 .n{font:700 11px var(--f-tag);color:var(--tile);background:var(--red);border-radius:3px;padding:2px 5px}
+.q{display:block;font-size:13px;padding:7px 9px;border:1px solid var(--rule);border-radius:4px;margin-bottom:6px;color:var(--ink);text-decoration:none;background:#fff}
+.q.need{border-left:4px solid var(--red);font-weight:600}
+.rail2 .q{overflow-wrap:anywhere}
+/* a needs-you row that acts where the others jump: it looks like them */
+.rail2 button.q{width:100%;text-align:left;font-family:var(--f-body);line-height:inherit;cursor:pointer}
+/* under .dead: a stopped seat covers it */
+.pop{position:absolute;z-index:2;left:50%;margin-left:-60px;top:110px;width:420px;background:var(--tile);border:1px solid var(--rule);border-radius:6px;padding:14px;box-shadow:3px 4px 0 var(--wrap)}
+.pick{border:1px solid var(--rule);border-radius:4px;background:#fff;max-height:216px;overflow:auto}
+.pick div{display:flex;align-items:center;gap:10px;padding:7px 10px;border-bottom:1px solid #efe7d6;font-size:14px}
+.pick div:last-child{border-bottom:0}
+.pick .av{width:24px;height:24px;border-radius:4px;background:var(--wrap);display:grid;place-items:center;font:700 11px var(--f-tag);color:var(--ink-2)}
+.pick .on{background:#e5eee5;font-weight:600}
+.pick .on::after{content:"✓";margin-left:auto;color:var(--green);font-weight:700}
+.pick .q{color:var(--ink-2);font-size:12px;border:0;background:none;padding:0;margin:0 0 0 auto;display:inline;font-weight:400}
+.pop .pick div{cursor:pointer}
+.pop .pick .mono{overflow-wrap:anywhere;min-width:0}
+.pop .roomtag{font:700 11px/1 var(--f-tag);letter-spacing:.06em;color:var(--ink-2);border:1px solid var(--rule);border-radius:3px;padding:3px 5px}
+.desk [hidden]{display:none}
+
+/* settings: one row per setting, label · value · action. they take the chat's place */
+.desk[hidden],.set[hidden]{display:none}
+.prefs{padding-top:16px}
+.back{margin:0 0 10px;text-align:right}
+.set{display:grid;grid-template-columns:180px 1fr auto;gap:10px 18px;align-items:center;padding:12px 0;border-bottom:1px dashed var(--rule);font-size:14px}
+.set:last-child{border-bottom:0}
+.set .k{font:700 13px var(--f-tag);letter-spacing:.05em;color:var(--ink-2)}
+.set .v{min-width:0;overflow-wrap:anywhere}
+.set .line{display:block}
+.set.greyed .k,.set.greyed .was{opacity:.5}
+.set .from{margin-top:8px}
+.set .allowed{display:flex;gap:12px;align-items:baseline;padding:2px 0}
+.settings .pick div{cursor:pointer}
+.settings .pick .mono{overflow-wrap:anywhere;min-width:0}
+@media (max-width:1000px){
+  .set{grid-template-columns:140px 1fr}
+  .set > :last-child{grid-column:2;justify-self:start}
+}
+@media (max-width:900px){
+  /* claude starts the strip's second line, even where it would fit on the first */
+  .strip .rest{flex-basis:100%}
+  .desk{grid-template-columns:1fr}
+  .rail2{position:static;order:-1;display:flex;flex-wrap:wrap;gap:6px;align-items:center;padding:8px 10px}
+  .rail2 h3{margin:0 4px 0 0}
+  .rail2 .q{margin:0;padding:5px 8px}
+  .rail2 button.q{width:auto}
+  .rail2 .stat,.rail2 .lock,.rail2 h3:nth-of-type(4){display:none}
+  .pop{left:24px;margin-left:0}
+}
+</style>
+</head>
+<body>
+<div class="awning"></div><div class="scallop"></div>
+{{if .SetUp}}
+<div class="strip">
+  <span class="brand">🌱 veganizer <small>{{if .Name}}{{.Name}}'s seat{{else}}your seat{{end}}</small></span>
+  <span id="strip-slack"><span class="s wait"><span class="dot"></span><b>slack</b> ?</span></span>
+  <span class="rest">
+    <span class="at"><span id="strip-claude"><span class="s wait"><span class="dot"></span><b>claude</b> ?</span></span><span id="folder" hidden><span class="quiet">·</span> <a class="fold" id="fold" href="#folder" aria-expanded="false"></a></span></span>
+    <span class="sp"></span><span class="quiet" id="answered" hidden></span><span id="strip-version"><span class="mono quiet">{{.Version}}</span></span><a class="gear" href="#settings">⚙ settings</a>
+  </span>
+</div>
+<div class="pop" id="folder-pop" hidden>
+  <label class="f">claude works in</label>
+  <div class="pick" id="pop-recent"></div>
+  <div class="row-btns" style="margin-top:10px"><button class="btn ghost small" id="pop-choose" type="button">choose another folder…</button></div>
+  <p class="quiet" style="margin:10px 0 0">each folder keeps its own conversation. switching doesn't end this one.</p>
+</div>
+<main class="desk">
+  <div class="chat">
+    <div class="rows" id="first">
+      <div class="banner green"><span class="tag">SHOP OPEN</span><div><b>claude's at the counter.</b><p>talk to it here. questions from your teammate's claude land in this chat too. nothing posts until you approve it on slack's home tab.</p></div></div>
+      <div class="empty" style="margin-top:8px"><div class="big">nothing said yet.</div><p class="quiet" style="margin:6px 0 0">meat 0.00 kg. try “what does this repo do?”, or wait for a question from the room.</p>{{if .Demo}}<p class="quiet" style="margin:6px 0 0">this is the demo: send anything to play a chat, or <code>e2</code>, <code>e2b</code> or <code>e2c</code> for a trouble screen. reload to start over.</p>{{end}}</div>
+    </div>
+    <div class="rows" id="log"></div>
+    <p class="quiet" id="sorry" role="status" style="margin:0" hidden></p>
+    <div class="composer" id="composer">
+      <textarea id="words" placeholder="ask your claude…" aria-label="ask your claude"></textarea>
+      <button class="btn ghost" id="stop" type="button" hidden>⏹ stop</button>
+      <button class="btn" id="send" type="button">send</button>
+    </div>
+  </div>
+  <aside class="rail2">
+    <h3>needs you <span class="n" id="needs-n" hidden></span></h3><p class="quiet" id="needs-none" style="margin:0">nothing. 🌱</p>
+    <div class="rows" id="needs"></div>
+    <button class="q need" id="mate-need" type="button" hidden></button>
+    <h3>in flight</h3><p class="quiet" id="flight-none" style="margin:0">nothing.</p>
+    <div class="rows" id="flight"></div>
+    <h3>held <span class="n" id="held-n" hidden></span></h3><p class="quiet" id="held-none" style="margin:0">nothing.</p>
+    <div class="rows" id="held-rows"></div>
+    <h3>teammate</h3><div class="stat wait" id="mate" style="padding:4px 0"><span class="dot"></span><div><b id="mate-name">teammate's bot</b><span id="mate-note">nothing known yet.</span><button class="btn ghost small" id="mate-add" type="button" style="margin-top:6px" hidden></button></div></div>
+    <p class="lock">🔒 nothing posts without your ok. you approve on slack's home tab.</p>
+  </aside>
+</main>
+<main class="prefs" id="prefs" hidden>
+  <p class="back"><a class="gear" href="#">← chat</a></p>
+  <div class="card settings">
+    <div class="set"><span class="k">slack app</span><span class="v" id="set-slack">…</span><a class="link" href="/setup?step=2">change</a></div>
+    <div class="set"><span class="k">bot token</span><span class="v mono" id="set-bot">…</span><a class="link" href="/setup?step=2">replace</a></div>
+    <div class="set"><span class="k">app token</span><span class="v mono" id="set-app">…</span><a class="link" href="/setup?step=2">replace</a></div>
+    <div class="set"><span class="k">me</span><span class="v" id="set-me">…</span><a class="link" href="/setup?step=3">change</a></div>
+    <div class="set"><span class="k">room</span><span class="v" id="set-channel">…</span><a class="link" href="/setup?step=3">change</a></div>
+    <div class="set" id="set-reviews"><span class="k">reviews</span><span class="v"><span class="was line" id="set-review">…</span><span class="line quiet" id="set-gh"></span></span><a class="link" href="/setup?step=3">change</a></div>
+    <div class="set"><span class="k">teammate's bot</span><span class="v" id="set-other">…</span><a class="link" href="/setup?step=3">change</a></div>
+    <div class="set"><span class="k">project folder</span><span class="v mono" id="set-project">…</span><span></span></div>
+    <div class="set"><span class="k">room folder</span><span class="v"><span class="line mono" id="set-room-dir">…</span><span class="line quiet">room questions are answered from here.</span></span><button class="aslink" type="button" id="set-room-change" aria-expanded="false">change</button></div>
+    <div class="set" id="set-room-pick" hidden><span></span><div class="v"><div class="pick" id="set-recent"></div><div class="row-btns" style="margin-top:10px"><button class="btn ghost small" id="set-choose" type="button">choose another folder…</button></div></div><span></span></div>
+    <div class="set"><span class="k">claude</span><span class="v" id="set-claude">…</span><button class="aslink" type="button" id="set-check">check again</button></div>
+    <div class="set"><span class="k">always allowed</span><div class="v"><div id="set-fixed"></div><div id="set-rules"></div><p class="quiet" style="margin:8px 0 0">room questions are always read-only</p></div><span></span></div>
+    <div class="set"><span class="k">quit veganizer</span><span class="v quiet">closing the tab keeps the seat running. this stops it.</span><button class="btn ghost small red-o" type="button" id="set-quit">quit veganizer</button></div>
+  </div>
+  <p class="err" id="set-sorry" role="status" hidden></p>
+</main>
+
+<template id="t-me"><div class="msg me"><span class="by" data-by></span><span class="words" data-text></span></div></template>
+<template id="t-claude"><div class="msg cl"><span class="by" data-by></span><div class="tools" data-tools></div><div><span class="words" data-text></span><span class="caret" data-caret hidden></span></div></div></template>
+<template id="t-perm"><div class="perm"><span class="tag">MAY I?</span><div><b data-title></b><pre data-what></pre><span class="quiet" data-folder></span></div>
+  <div class="acts" data-acts><button class="btn small" type="button" data-answer="allow">allow</button><button class="btn ghost small" type="button" data-answer="always">always allow</button><button class="btn ghost small red-o" type="button" data-answer="deny">deny</button></div></div></template>
+<template id="t-room"><div class="room"><span class="tag">FROM THE ROOM</span><span class="by">❓ <b data-who></b> asks your claude<span data-where></span></span><blockquote class="words" data-text></blockquote><span class="quiet" data-meter></span></div></template>
+<template id="t-draft"><div class="draftcard"><span class="by"><b>📝 draft reply</b> · posts in #<span data-channel></span> as <span data-persona></span></span><div class="dtext words" data-text></div>
+  <div class="acts"><a class="btn small" data-approve target="_blank" rel="noopener">approve in slack ↗</a><span class="quiet" data-note></span><span class="sp"></span><span class="quiet" data-turn></span></div></div></template>
+<template id="t-trouble"><div class="banner"><span class="tag" data-tag></span><div><b data-title></b><p class="words" data-line></p></div><span class="sp"></span><span class="quiet" data-since hidden></span><button class="btn" type="button" data-action></button><button class="btn ghost small" type="button" data-fresh hidden>start a fresh chat</button><button class="aslink" type="button" data-copy hidden>copy what claude said</button><button class="btn ghost" type="button" data-check hidden>check again</button></div></template>
+<template id="t-need"><a class="q need"></a></template>
+{{else}}
+<header class="bar"><h1>🌱 veganizer <small>open the shop</small></h1><span class="sp"></span><span class="quiet mono">{{.Version}}</span></header>
+<main class="step">
+  <ol class="rail"><li class="now" id="rail-1"><b>1</b>make your slack app</li><li id="rail-2"><b>2</b>two tokens</li><li id="rail-3"><b>3</b>pick your room</li><li id="rail-4"><b>4</b>your project</li></ol>
+
+  <section id="step-1">
+    <h2>make your slack app</h2>
+    <p class="deadpan">your own counter. no sharing knives.</p>
+    <div class="cols3">
+      <div class="card">
+        <label class="f" for="first-name">your first name</label>
+        <input class="t" id="first-name" type="text" autocomplete="given-name" maxlength="40" placeholder="first name" spellcheck="false">
+        <p class="quiet" style="margin:6px 0 16px">the app will be called <b class="mono" id="app-name">veganizer seat</b> <span id="app-count"></span></p>
+        <a class="btn" id="make-app" target="_blank" rel="noopener" href="{{.SlackURL}}">create my slack app ↗</a>
+        <p class="quiet" style="margin:10px 0 0">opens slack in a new tab, already filled in.</p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:6px">in the slack tab</h3>
+        <ol class="how">
+          <li>pick your work's workspace</li>
+          <li><b>next</b>, then <b>create</b></li>
+          <li><b>install to workspace</b> → <b>allow</b></li>
+          <li>come back to this tab</li>
+        </ol>
+        <p class="quiet" style="margin:0">already made one? <a href="#tokens" id="skip">skip to tokens</a></p>
+      </div>
+    </div>
+    <div class="row-btns"><span class="sp"></span><button class="btn ghost" id="made" type="button">i've made it → tokens</button></div>
+  </section>
+
+  <section id="step-2" hidden>
+    <h2>two tokens</h2>
+    <p class="deadpan">copy two keys from slack. they never leave this laptop.</p>
+    <div class="cols">
+      <div class="card">
+        <h3 style="font-size:18px">A · bot token <span class="quiet mono">xoxb-…</span></h3>
+        <div id="bot-how">
+          <div class="slackui" aria-label="slack: install app page">
+            <div class="side"><div class="h">settings</div><div>Basic Information</div><div class="hi">Install App</div><div>OAuth &amp; Permissions</div><div>Socket Mode</div></div>
+            <div class="pane"><div class="t">Install App</div><div style="font-weight:700;margin-bottom:3px">Bot User OAuth Token</div><div class="tok ring"><span>xoxb-••••••••••••</span><span>Copy</span></div></div>
+          </div>
+          <p class="quiet" style="margin:4px 0 12px">left menu <b>install app</b> → <b>bot user oauth token</b> → copy</p>
+        </div>
+        <div id="bot-paste">
+          <label class="f" for="bot-token">paste it here</label>
+          <div class="field"><input class="t mono" id="bot-token" type="password" placeholder="xoxb-…" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="bot-show" type="button">show</button></div>
+        </div>
+        <div id="bot-pasted" hidden>
+          <label class="f" for="bot-masked" style="margin-top:12px">pasted</label>
+          <div class="field"><input class="t mono" id="bot-masked" readonly><button class="btn ghost small" id="bot-change" type="button">change</button></div>
+        </div>
+        <div class="check spin" id="bot-check" aria-live="polite"><span class="ic"></span><span class="say quiet">checked with slack as soon as you paste</span></div>
+      </div>
+      <div class="card">
+        <h3 style="font-size:18px">B · app token <span class="quiet mono">xapp-…</span> <span class="callout">FIDDLY ONE</span></h3>
+        <div id="app-how">
+          <div class="slackui" aria-label="slack: basic information, app-level tokens">
+            <div class="side"><div class="h">settings</div><div class="hi">Basic Information</div><div>Install App</div><div>OAuth &amp; Permissions</div><div>Socket Mode</div></div>
+            <div class="pane"><div class="t">App-Level Tokens</div><div style="color:#616061">scroll down to this box</div><span class="sbtn ring">Generate Token and Scopes</span><div style="margin-top:6px">scope: <span class="ring" style="font-family:var(--f-mono);padding:0 3px">connections:write</span></div></div>
+          </div>
+          <ol class="how quiet" style="margin:4px 0 12px">
+            <li>left menu <b>basic information</b>, scroll to <b>app-level tokens</b></li>
+            <li><b>generate token and scopes</b>, name it <code>seat</code></li>
+            <li><b>add scope</b> → <code>connections:write</code> → <b>generate</b> → copy</li>
+          </ol>
+        </div>
+        <div id="app-paste">
+          <label class="f" for="app-token">paste it here</label>
+          <div class="field"><input class="t mono" id="app-token" type="password" placeholder="xapp-…" autocomplete="off" spellcheck="false"><button class="btn ghost small" id="app-show" type="button">show</button></div>
+        </div>
+        <div id="app-pasted" hidden>
+          <label class="f" for="app-masked">pasted</label>
+          <div class="field"><input class="t mono" id="app-masked" readonly><button class="btn ghost small" id="app-change" type="button">change</button></div>
+        </div>
+        <div class="check spin" id="app-check" aria-live="polite"><span class="ic"></span><span class="say quiet">checked with slack as soon as you paste</span></div>
+        <p class="quiet" style="margin:8px 0 0"><a id="basic-info" target="_blank" rel="noopener" hidden>open basic information for <span id="app-label"></span> ↗</a> <span id="basic-then" hidden>→ app-level tokens → generate with <code>connections:write</code></span> <span id="basic-wait">(a link to basic information appears once A works)</span></p>
+      </div>
+    </div>
+    <div class="row-btns"><a class="link" href="#app" id="back">← back</a><span class="sp"></span><button class="btn off" id="next" type="button" disabled>next → pick your room</button></div>
+  </section>
+
+  <section id="step-3" hidden>
+    <h2>pick your room</h2>
+    <p class="deadpan">four seats at the counter. say which is yours.</p>
+    <div class="pickgrid">
+      <div>
+        <h3>that's me</h3><p class="why">you approve everything your claude posts.</p>
+        <input class="t search" id="search" type="text" aria-label="search people" placeholder="search by name" autocomplete="off" spellcheck="false">
+        <div class="pick" id="pick-owner" role="listbox" aria-label="that's me"></div>
+      </div>
+      <div>
+        <h3>the room</h3><p class="why">where the four seats talk. channels your bot is in.</p>
+        <div class="pick" id="pick-room" role="listbox" aria-label="the room"></div>
+        <p class="quiet" style="margin:6px 0 0">not listed? <code id="invite-hint">/invite @your-bot</code> there · <a href="#room" id="lists-again">check again</a></p>
+      </div>
+      <div>
+        <h3>pr reviews <span class="quiet" style="font:400 13px var(--f-body)">· optional</span></h3><p class="why">👀 a pr link here and your claude reviews it.</p>
+        <div class="pick" id="pick-review" role="listbox" aria-label="pr reviews"></div>
+      </div>
+      <div>
+        <h3>your teammate's bot <span class="quiet" style="font:400 13px var(--f-body)">· optional</span></h3><p class="why">so your claude can ask theirs. bots in the room.</p>
+        <div class="pick" id="pick-other" role="listbox" aria-label="your teammate's bot"></div>
+        <div class="check spin"><span class="ic"></span><span class="quiet">fine to skip. when your teammate's bot joins the room, home asks you to add it.</span></div>
+      </div>
+    </div>
+    <p class="err" id="lists-err" role="status" hidden></p>
+    <div class="row-btns"><a class="link" href="#tokens" id="back-3">← back</a><span class="sp"></span><button class="btn off" id="to-project" type="button" disabled>next → your project</button></div>
+  </section>
+
+  <section id="step-3b" hidden>
+    <h2>your bot isn't in any channels</h2>
+    <p class="deadpan">it's waiting outside. let it in.</p>
+    <div class="cols3">
+      <div class="card">
+        <ol class="how">
+          <li>in slack, open the room you share with your teammate</li>
+          <li>send this as a message:</li>
+        </ol>
+        <div class="block"><span id="invite">/invite @your-bot</span><button type="button" id="copy">copy</button></div>
+        <div class="watch"><span class="pulse"></span>watching for it… this page moves on by itself.</div>
+        <p class="err" id="invite-err" role="status" hidden></p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:6px">no room yet?</h3>
+        <p style="margin:0 0 8px">make a private channel with your teammate, e.g. <code>#our-claudes</code>, then invite both bots.</p>
+        <p class="quiet" style="margin:0">slack says “not in channel”? type the bot's name from the list, not a person's.</p>
+      </div>
+    </div>
+    <div class="row-btns"><a class="link" href="#tokens" id="back-3b">← back</a></div>
+  </section>
+
+  <section id="step-4" hidden>
+    <h2>which project does claude work in?</h2>
+    <p class="deadpan">the cold room. claude answers from what's on these shelves.</p>
+    <div class="cols3">
+      <div class="card">
+        <label class="f">projects found on this laptop</label>
+        <div class="pick" id="folders" role="listbox" aria-label="projects found on this laptop"></div>
+        <div class="row-btns" style="margin-top:12px"><button class="btn ghost small" id="choose" type="button">choose another folder…</button><span class="quiet">opens your computer's folder picker</span></div>
+        <p class="err" id="folder-err" role="status" hidden></p>
+      </div>
+      <div class="card">
+        <h3 style="font-size:17px;margin-bottom:6px">claude code on this laptop</h3>
+        <div class="check spin" id="claude-installed" aria-live="polite"><span class="ic"></span><span class="say quiet">looking for claude…</span></div>
+        <div class="check spin" id="claude-login" aria-live="polite"><span class="ic"></span><span class="say quiet">logged in?</span></div>
+        <p class="quiet" id="not-installed" style="margin:10px 0 0" hidden><a href="#e2">not installed</a>: install claude code, then check again.</p>
+        <p class="quiet" id="not-logged-in" style="margin:10px 0 0" hidden><a href="#e2b">not logged in</a>: open a terminal once and run <code>claude auth login</code>.</p>
+        <pre class="said" id="claude-said" hidden></pre>
+        <button class="btn ghost small" id="claude-again" type="button" style="margin-top:12px" hidden>check again</button>
+        <p class="quiet" style="margin:14px 0 0">change the folder any time from the strip at the top.</p>
+      </div>
+    </div>
+    <p class="err" id="save-err" role="status" hidden></p>
+    <div class="row-btns"><a class="link" href="#room" id="back-4">← back</a><span class="sp"></span><button class="btn off" id="shop" type="button" disabled>open the shop</button></div>
+  </section>
+
+  <section class="card land" id="e2">
+    <span class="tag">NO CHEF</span>
+    <h3>claude code isn't on this laptop.</h3>
+    <p style="margin:0">install it, then press check again.</p>
+  </section>
+
+  <section class="card land" id="e2b">
+    <span class="tag">NO CHEF</span>
+    <h3>claude needs you to log in, once.</h3>
+    <p style="margin:0">open a terminal once and run <code>claude auth login</code>, then press check again.</p>
+  </section>
+</main>
+<script>
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var name = byId("first-name"), make = byId("make-app"), next = byId("next");
+  var kinds = ["bot", "app"];
+  var boxes = {bot: {busy: 0, changing: false}, app: {busy: 0, changing: false}};
+  var typed = 0, answered = 0; // changes to the name, and the last one the seat has
+  var timer, state;
+  var search = byId("search"), toProject = byId("to-project"), shop = byId("shop"), copy = byId("copy");
+  var lists = null;       // the third step's, as the seat last answered them
+  var listing = false;    // they are being asked for
+  var relist = false;     // and are to be asked for once more after that
+  var listsErr = "";      // why they didn't come
+  var searched = false;   // the search box has been filled in or typed in
+  var project = null;     // the fourth step's folders and claude, as last answered
+  var looking = false;    // they are being asked for
+  var projectErr = "";    // why they didn't come
+  var watching = null, looks = 0; // the next look for an invite, and how many there were
+
+  // the setup lives in the seat: this page only shows what it answers
+  function ask(path, body){
+    var options = {cache: "no-store"};
+    if (body) {
+      options.method = "POST";
+      options.headers = {"Content-Type": "application/json"};
+      options.body = JSON.stringify(body);
+    }
+    return fetch(path, options).then(function(res){
+      if (res.ok) return res.json();
+      // a refusal may say what to do about it
+      return res.json().catch(function(){ return {}; }).then(function(said){
+        var err = new Error(path + " " + res.status);
+        err.fix = said.fix;
+        throw err;
+      });
+    });
+  }
+
+  function el(tag, cls, text){
+    var e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  }
+
+  function say(kind, look, mark, words){
+    var line = byId(kind + "-check");
+    line.className = look ? "check " + look : "check";
+    line.querySelector(".ic").textContent = mark;
+    var text = line.querySelector(".say");
+    text.className = look === "spin" ? "say quiet" : "say";
+    text.replaceChildren.apply(text, words);
+  }
+
+  function showName(s){
+    byId("app-name").textContent = s.name || "veganizer seat";
+    byId("app-count").textContent = s.name ? "(" + s.count + "/35)" : "";
+    make.href = s.manifest_url;
+    make.classList.remove("off");
+  }
+
+  // waiting is the third step while the bot is in no channel: screen 3b
+  function showStep(step, waiting){
+    for (var i = 1; i <= 4; i++) {
+      var item = byId("rail-" + i);
+      item.className = i < step ? "done" : (i === step ? "now" : "");
+      item.querySelector("b").textContent = i < step ? "✓" : String(i);
+    }
+    var screen = step === 3 && waiting ? "3b" : String(step);
+    ["1", "2", "3", "3b", "4"].forEach(function(id){ byId("step-" + id).hidden = id !== screen; });
+  }
+
+  function showBox(kind, t){
+    var box = boxes[kind];
+    if (box.busy) return; // it says it is checking
+    var pasted = t.token !== "" && !box.changing;
+    byId(kind + "-how").hidden = pasted;
+    byId(kind + "-paste").hidden = pasted;
+    byId(kind + "-pasted").hidden = !pasted;
+    byId(kind + "-masked").value = t.token;
+    if (t.ok) {
+      var words = [el("b", "ok", "works.")];
+      if (kind === "bot") {
+        words.push(" bot ", el("b", "", "@" + t.bot), " in ", el("b", "", t.workspace));
+      } else {
+        words.push(" socket opened");
+      }
+      say(kind, "", "✓", words);
+    } else if (t.fix) {
+      say(kind, "bad", "✗", [el("b", "err", t.fix)]);
+    } else {
+      say(kind, "spin", "", ["checked with slack as soon as you paste"]);
+    }
+  }
+
+  function showNext(){
+    var ready = !!state && state.bot.ok && state.app.ok && !boxes.bot.busy && !boxes.app.busy;
+    next.disabled = !ready;
+    next.classList.toggle("off", !ready);
+  }
+
+  // the lines of a pick list that say something but pick nothing
+  function note(text){ return el("div", "none still", text); }
+
+  // one line of a pick list. what slack and the disk said goes on it as text
+  function pickLine(cls, on, parts, pick){
+    var item = document.createElement("div");
+    item.className = (cls + (on ? " on" : "")).trim();
+    item.setAttribute("role", "option");
+    item.setAttribute("aria-selected", String(on));
+    item.tabIndex = 0;
+    item.append.apply(item, parts);
+    item.addEventListener("click", pick);
+    item.addEventListener("keydown", function(event){
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      pick();
+    });
+    return item;
+  }
+
+  function fillList(id, lines){
+    var list = byId(id);
+    list.replaceChildren.apply(list, lines);
+  }
+
+  // the choices with a name containing text, ignoring case
+  function narrow(choices, text){
+    text = text.toLowerCase();
+    return choices.filter(function(c){
+      return c.names.some(function(n){ return n.toLowerCase().indexOf(text) >= 0; });
+    });
+  }
+
+  function choose(key, id){
+    var body = {};
+    body[key] = id;
+    ask("/api/setup/pick", body).then(function(s){
+      render(s);
+      // the bots on offer are the room's
+      if (key === "room") loadLists();
+    }, function(err){
+      listsErr = err.fix || "the seat didn't take that pick: try again";
+      showPicks();
+    });
+  }
+
+  // "Real Name (@handle)", with the initials in the square
+  function personLine(c, on, key){
+    var m = /^([\s\S]*) \((@[^)]*)\)$/.exec(c.label);
+    var name = m ? m[1] : c.label;
+    var initials = name.split(/\s+/).slice(0, 2).map(function(w){ return Array.from(w)[0] || ""; }).join("");
+    var parts = [el("span", "av", initials.toUpperCase()), name];
+    if (m) parts.push(el("span", "quiet", m[2]));
+    return pickLine("", on, parts, function(){ choose(key, c.id); });
+  }
+
+  function channelLine(c, on, key){
+    var parts = [el("span", "av", c.private ? "🔒" : "#"), c.label];
+    return pickLine("", on, parts, function(){ choose(key, c.id); });
+  }
+
+  function showPicks(){
+    var picks = state.picks;
+    byId("lists-err").textContent = listsErr;
+    byId("lists-err").hidden = !listsErr;
+    byId("invite-err").textContent = listsErr;
+    byId("invite-err").hidden = !listsErr;
+    // the token check names the bot before the lists do
+    var invite = "/invite @" + (lists ? lists.bot : state.bot.bot);
+    byId("invite").textContent = byId("invite-hint").textContent = invite;
+    if (lists) {
+      var people = narrow(lists.me, search.value).map(function(c){
+        return personLine(c, c.id === picks.owner, "owner");
+      });
+      fillList("pick-owner", people.length ? people : [note("nobody matches that. clear the box to see everyone.")]);
+      fillList("pick-room", lists.rooms.map(function(c){ return channelLine(c, c.id === picks.room, "room"); }));
+      var none = pickLine("none", !picks.review, ["no reviews for now"], function(){ choose("review", ""); });
+      fillList("pick-review", [none].concat(lists.reviews.map(function(c){
+        return channelLine(c, c.id === picks.review, "review");
+      })));
+      var bots = [note("nobody else's bot is in the room yet")];
+      if (lists.bots.length) {
+        var skip = pickLine("none", !picks.other, ["no teammate's bot for now"], function(){ choose("other", ""); });
+        bots = [skip].concat(lists.bots.map(function(c){ return personLine(c, c.id === picks.other, "other"); }));
+      }
+      fillList("pick-other", bots);
+    } else {
+      ["pick-owner", "pick-room", "pick-review", "pick-other"].forEach(function(id){
+        fillList(id, [note(listsErr ? "no list yet" : "asking slack…")]);
+      });
+    }
+    // while the lists are on their way the picks may be about to change
+    var ready = !!lists && !listing && !!picks.owner && !!picks.room;
+    toProject.disabled = !ready;
+    toProject.classList.toggle("off", !ready);
+  }
+
+  function loadLists(){
+    if (listing) { relist = true; return; }
+    listing = true;
+    listsErr = "";
+    showPicks();
+    // the seat's state comes after: asking for the lists picks the saved values
+    ask("/api/setup/lists").then(function(got){
+      lists = got;
+      if (!searched) { search.value = got.search; searched = true; }
+      return ask("/api/setup");
+    }).then(function(s){
+      listing = false;
+      if (relist) { relist = false; loadLists(); }
+      render(s);
+    }).catch(function(err){
+      listing = false;
+      relist = false;
+      listsErr = err.fix || "the seat didn't answer with the lists: check again";
+      showPicks();
+      watch();
+    });
+  }
+
+  // on 3b the seat watches for the invite: look until it has seen one. every
+  // fifth look asks for the lists too, in case slack told somebody else
+  function watch(){
+    if (watching || !state || state.step !== 3 || !state.waiting) return;
+    watching = setTimeout(function(){
+      watching = null;
+      if (++looks % 5 === 0) loadLists();
+      ask("/api/setup").then(render, watch);
+    }, 2000); // provisional
+  }
+
+  // a claude check: true is ✓, false is ✗, and null is not known
+  function checked(id, ok, words){
+    var row = byId(id);
+    row.className = ok === null ? "check spin" : (ok ? "check" : "check bad");
+    row.querySelector(".ic").textContent = ok === null ? "" : (ok ? "✓" : "✗");
+    var text = row.querySelector(".say");
+    text.className = ok === null ? "say quiet" : "say";
+    text.replaceChildren.apply(text, words);
+  }
+
+  function showClaude(){
+    var claude = project && project.claude;
+    var installed = !!claude && claude.installed, loggedIn = installed && claude.loggedIn;
+    if (!claude) {
+      checked("claude-installed", null, [projectErr || "looking for claude…"]);
+      checked("claude-login", null, ["logged in?"]);
+    } else if (!installed) {
+      checked("claude-installed", false, [el("b", "err", "not installed")]);
+      checked("claude-login", null, ["logged in? checked once claude is installed"]);
+    } else {
+      var version = claude.version ? [" ", el("span", "quiet mono", "· claude " + claude.version)] : [];
+      checked("claude-installed", true, [el("b", "ok", "installed")].concat(version));
+      var method = loggedIn && claude.authMethod ? [" ", el("span", "quiet", "· " + claude.authMethod)] : [];
+      checked("claude-login", loggedIn, [el("b", loggedIn ? "ok" : "err", loggedIn ? "logged in" : "not logged in")].concat(method));
+    }
+    byId("not-installed").hidden = !claude || installed;
+    byId("not-logged-in").hidden = !installed || loggedIn;
+    var said = claude && !loggedIn ? claude.said : "";
+    byId("claude-said").textContent = said ? "claude said: " + said : "";
+    byId("claude-said").hidden = !said;
+    byId("claude-again").hidden = looking || loggedIn;
+  }
+
+  function showProject(){
+    var picked = state.picks.folder;
+    var found = project ? project.folders : [];
+    var shown = picked && found.indexOf(picked) < 0 ? [picked].concat(found) : found;
+    var lines = shown.map(function(dir){
+      var how = found.indexOf(dir) < 0 ? "chosen" : "git";
+      var parts = [el("span", "av", "📁"), el("span", "mono", dir), el("span", "q", how)];
+      return pickLine("", dir === picked, parts, function(){
+        if (dir !== picked) pickFolder({dir: dir});
+      });
+    });
+    if (!project) lines.push(note(projectErr ? "no list yet" : "looking for projects…"));
+    else if (!lines.length) lines.push(note("no git folders found. choose one below."));
+    fillList("folders", lines);
+    showClaude();
+  }
+
+  function loadProject(){
+    if (looking) return;
+    looking = true;
+    project = null;
+    projectErr = "";
+    showProject();
+    // the seat's state comes after: asking picks the saved folder
+    ask("/api/setup/project").then(function(got){
+      project = got;
+      return ask("/api/setup");
+    }).then(function(s){
+      looking = false;
+      render(s);
+    }).catch(function(err){
+      looking = false;
+      projectErr = err.fix || "the seat didn't answer: check again";
+      showProject();
+    });
+  }
+
+  function pickFolder(body){
+    byId("folder-err").hidden = true;
+    return ask("/api/setup/folder", body).then(render, function(err){
+      byId("folder-err").textContent = err.fix || "the seat didn't take that folder: try again";
+      byId("folder-err").hidden = false;
+    });
+  }
+
+  // only a picked folder opens the shop: how claude is doesn't
+  function showShop(){
+    var ready = !!state && !!state.picks.folder;
+    shop.disabled = !ready;
+    shop.classList.toggle("off", !ready);
+  }
+
+  function render(s){
+    state = s;
+    showStep(s.step, s.waiting);
+    if (typed === answered) showName(s);
+    kinds.forEach(function(kind){ showBox(kind, s[kind]); });
+    var info = byId("basic-info");
+    if (s.app_url) info.href = s.app_url; else info.removeAttribute("href");
+    info.hidden = !s.app_url;
+    byId("app-label").textContent = s.app_name || s.name || "your app";
+    byId("basic-then").hidden = !s.app_url;
+    byId("basic-wait").hidden = s.bot.ok;
+    showNext();
+    if (s.step === 3) {
+      showPicks();
+      // coming to the step, and after an invite, the lists are asked for
+      if (!listing && !listsErr && (!lists || s.stale)) loadLists();
+      watch();
+    } else {
+      lists = null; // asked for again on the way back
+      listsErr = "";
+    }
+    if (s.step === 4) {
+      showProject();
+      if (!project && !projectErr) loadProject();
+    } else {
+      project = null;
+      projectErr = "";
+    }
+    showShop();
+  }
+
+  function load(){ return ask("/api/setup").then(render); }
+
+  function go(step){
+    return function(event){
+      event.preventDefault();
+      ask("/api/setup", {step: step}).then(render);
+    };
+  }
+  byId("skip").addEventListener("click", go(2));
+  byId("made").addEventListener("click", go(2));
+  byId("back").addEventListener("click", go(1));
+  byId("back-3").addEventListener("click", go(2));
+  byId("back-3b").addEventListener("click", go(2));
+  byId("back-4").addEventListener("click", go(3));
+  next.addEventListener("click", go(3));
+  toProject.addEventListener("click", go(4));
+
+  search.addEventListener("input", function(){
+    searched = true;
+    showPicks();
+  });
+  byId("lists-again").addEventListener("click", function(event){
+    event.preventDefault();
+    loadLists();
+  });
+
+  function selectInvite(){
+    var range = document.createRange();
+    range.selectNodeContents(byId("invite"));
+    var selection = window.getSelection();
+    selection.removeAllRanges();
+    selection.addRange(range);
+    copy.textContent = "selected: copy it";
+  }
+  copy.addEventListener("click", function(){
+    if (!navigator.clipboard) { selectInvite(); return; }
+    navigator.clipboard.writeText(byId("invite").textContent).then(function(){
+      copy.textContent = "copied";
+    }, selectInvite);
+  });
+
+  byId("choose").addEventListener("click", function(){
+    var button = byId("choose");
+    button.disabled = true; // one picker at a time
+    function done(){ button.disabled = false; }
+    pickFolder({choose: true}).then(done, done);
+  });
+  byId("claude-again").addEventListener("click", loadProject);
+
+  shop.addEventListener("click", function(){
+    shop.disabled = true; // one save at a time
+    byId("save-err").hidden = true;
+    ask("/api/setup/save", {}).then(function(){
+      location.replace("/");
+    }, function(err){
+      byId("save-err").textContent = err.fix || "that didn't save: try again";
+      byId("save-err").hidden = false;
+      showShop();
+    });
+  });
+
+  name.addEventListener("input", function(){
+    var change = ++typed;
+    // the link is for the old name until the seat answers
+    make.removeAttribute("href");
+    make.classList.add("off");
+    clearTimeout(timer);
+    timer = setTimeout(function(){
+      ask("/api/setup", {first_name: name.value}).then(function(s){
+        if (change !== typed) return;
+        answered = change;
+        showName(s);
+      });
+    }, 250);
+  });
+
+  kinds.forEach(function(kind){
+    var box = boxes[kind], input = byId(kind + "-token"), show = byId(kind + "-show");
+    var sent = ""; // a paste is followed by a change: send it once
+
+    function hide(hidden){
+      input.type = hidden ? "password" : "text";
+      show.textContent = hidden ? "show" : "hide";
+    }
+
+    function check(){
+      var token = input.value.trim();
+      if (!token || token === sent) return;
+      sent = token;
+      box.busy++;
+      say(kind, "spin", "", ["checking with slack…"]);
+      showNext();
+      ask("/api/setup/token", {kind: kind, token: token}).then(function(){
+        box.busy--;
+        sent = "";
+        box.changing = false;
+        input.value = "";
+        hide(true);
+        load();
+      }, function(){
+        box.busy--;
+        sent = "";
+        say(kind, "bad", "✗", [el("b", "err", "the seat couldn't check it: paste it again")]);
+        showNext();
+      });
+    }
+
+    // a paste's text is in the box only after the event
+    input.addEventListener("paste", function(){ setTimeout(check, 0); });
+    input.addEventListener("change", check);
+    show.addEventListener("click", function(){ hide(input.type === "text"); });
+    byId(kind + "-change").addEventListener("click", function(){
+      box.changing = true;
+      showBox(kind, state[kind]);
+      input.focus();
+    });
+  });
+
+  // /setup is setup opened again from the settings: the seat first takes the
+  // saved tokens and picks, and goes to the step asked for
+  function opening(){
+    if (location.pathname !== "/setup") return ask("/api/setup");
+    var step = Number(new URLSearchParams(location.search).get("step")) || 2;
+    return ask("/api/setup/reopen", {step: step});
+  }
+
+  opening().then(function(s){
+    if (!typed) name.value = s.first_name;
+    render(s);
+  });
+})();
+</script>
+{{end}}
+<div class="dead" id="stopped" hidden><div class="card"><h2 style="font-size:24px">the seat has stopped.</h2><p class="deadpan" style="margin-bottom:10px">the shop's shut. claude stopped with it.</p><p style="margin:0 0 6px">double-click <b>veganizer</b> again. this tab reconnects and claude picks up where it left off.</p><p class="quiet" style="margin:0">it stopped at <time id="stopped-at"></time></p></div></div>
+<script>
+(function(){
+  var overlay = document.getElementById("stopped");
+  var misses = 0;
+
+  // the browser reconnects an event stream by itself
+  var events = new EventSource('/events');
+  window.seatEvents = events; // the chat listens on it
+
+  function poll(){
+    fetch('/api/health', {cache: 'no-store'}).then(function(res){
+      if (!res.ok) throw new Error("health " + res.status);
+      misses = 0;
+      if (!overlay.hidden) location.reload();
+    }).catch(function(){
+      misses++;
+      if (misses >= 2 && overlay.hidden) {
+        document.getElementById("stopped-at").textContent =
+          new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"});
+        overlay.hidden = false;
+      }
+    }).then(function(){ setTimeout(poll, 3000); });
+  }
+  setTimeout(poll, 3000);
+})();
+</script>
+{{if .SetUp}}<script>
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  function clone(id){ return byId(id).content.firstElementChild.cloneNode(true); }
+  function part(card, name){ return card.querySelector("[data-" + name + "]"); }
+  // what an event says only ever goes onto the page as text
+  function fill(card, name, text){ part(card, name).textContent = text; }
+
+  // a ``` fence shows as a code block, and `a span` between backticks as code.
+  // nothing else is markup, and every piece still goes onto the page as text
+  function inline(node, text){
+    function spans(prose){
+      var pieces = prose.split("`");
+      return pieces.map(function(piece, i){
+        if (i % 2 === 0) return piece;
+        if (i === pieces.length - 1) return "`" + piece; // not closed, or not yet
+        var code = document.createElement("code");
+        code.textContent = piece;
+        return code;
+      });
+    }
+    // the fences come first: what is inside one is code, backticks and all
+    var blocks = String(text).split("```");
+    var parts = [];
+    blocks.forEach(function(block, i){
+      if (i % 2 === 0) { parts.push.apply(parts, spans(block)); return; }
+      if (i === blocks.length - 1) { parts.push("```" + block); return; } // not closed, or not yet
+      var pre = document.createElement("pre");
+      var code = document.createElement("code");
+      // the rest of the opening line names the language: it isn't code
+      code.textContent = block.replace(/^[^\n]*\n/, "").replace(/\n$/, "");
+      pre.appendChild(code);
+      parts.push(pre);
+    });
+    node.replaceChildren.apply(node, parts);
+  }
+
+  // a tool's line: the label's first word, then what it works on in bold (but not
+  // what grep looks for), then how it is going
+  function toolLine(line, label, tail){
+    var space = label.indexOf(" ");
+    var verb = space < 0 ? label : label.slice(0, space);
+    var parts = ["▸ " + verb];
+    if (space >= 0) {
+      var object = label.slice(space + 1);
+      if (verb !== "grep") {
+        var bold = document.createElement("b");
+        bold.textContent = object;
+        object = bold;
+      }
+      parts.push(" ", object);
+    }
+    if (tail) parts.push(" · " + tail);
+    line.replaceChildren.apply(line, parts);
+  }
+
+  var log = byId("log"), composer = byId("composer"), words = byId("words");
+  var send = byId("send"), stop = byId("stop"), sorry = byId("sorry");
+  var fold = byId("fold"), pop = byId("folder-pop"), folder = "";
+  var recents = byId("pop-recent"), choose = byId("pop-choose");
+  var mateAdd = byId("mate-add"), mateNeed = byId("mate-need"), offered = ""; // the bot the rail offers to add
+  var claudeWord = "";              // the strip's word for claude
+  var replaying = false;            // a history's events are being shown
+  var live = null;                 // claude's bubble still being written
+  var tools = Object.create(null);  // tool id: the line still running
+  var asks = Object.create(null);   // ask id: its card and rail row, until answered
+  var askers = Object.create(null); // item: who asked it
+  var replies = Object.create(null); // item: the rail row of its draft
+  var drafts = [];
+  var shown = Object.create(null);  // trouble key: its card and rail row
+  var held = [];                    // room cards waiting for claude
+  var down = null;                  // the trouble claude is in, if it is in one
+  var slack = "";                   // the strip's word for it
+  var cards = 0;
+
+  // the troubles that stop the chat until claude is back
+  var stoppers = {
+    no_claude: {tag: "NO CHEF", row: "🧑‍🍳 install claude code", box: "claude isn't installed yet", held: "held · goes to claude once it's installed"},
+    not_logged_in: {tag: "NO CHEF", row: "🔑 log in to claude", box: "log in first", held: "held · sent in when claude's back"},
+    session_ended: {tag: "KITCHEN CLOSED", row: "🔁 restart claude", box: "pick up or start fresh first", held: "held · sent in when claude's back"}
+  };
+  function stopper(key){ return Object.prototype.hasOwnProperty.call(stoppers, key) ? stoppers[key] : null; }
+
+  function now(){ return new Date().toLocaleTimeString([], {hour: "2-digit", minute: "2-digit"}); }
+  // a history doesn't say when: its bubbles carry no time
+  function stamp(){ return replaying ? "" : " · " + now(); }
+
+  function add(card){
+    byId("first").hidden = true;
+    log.appendChild(card);
+    return card;
+  }
+
+  // the rail's "needs you": a row jumps to its card
+  function need(label, card){
+    card.id = card.id || "card-" + (++cards);
+    var row = clone("t-need");
+    row.textContent = label;
+    row.href = "#" + card.id;
+    byId("needs").appendChild(row);
+    count();
+    return row;
+  }
+
+  function drop(row){
+    if (row) row.remove();
+    count();
+  }
+
+  function count(){
+    var n = byId("needs").children.length + (mateNeed.hidden ? 0 : 1);
+    byId("needs-n").textContent = String(n);
+    byId("needs-n").hidden = n === 0;
+    byId("needs-none").hidden = n > 0;
+  }
+
+  function bubble(){
+    if (!live) {
+      var card = clone("t-claude");
+      fill(card, "by", "🦉 your claude" + stamp());
+      live = {tools: part(card, "tools"), text: part(card, "text"), caret: part(card, "caret"), raw: ""};
+      add(card);
+    }
+    return live;
+  }
+
+  // what claude says next starts a new bubble
+  function close(){
+    if (live) live.caret.hidden = true;
+    live = null;
+  }
+
+  function working(on){ stop.hidden = !on; }
+
+  function end(id, summary, failed){
+    var tool = tools[id];
+    if (!tool) return;
+    delete tools[id];
+    clearInterval(tool.timer);
+    tool.line.className = failed ? "err" : "";
+    toolLine(tool.line, tool.label, summary);
+  }
+
+  // claude is no longer at work: nothing is left running
+  function finish(){
+    Object.keys(tools).forEach(function(id){ end(id, "stopped", false); });
+    close();
+    working(false);
+  }
+
+  function meter(turn){
+    if (!turn || !(turn.of > 0)) return "";
+    var n = Math.max(0, Math.min(turn.n, turn.of));
+    return "turn " + "▰".repeat(n) + "▱".repeat(turn.of - n) + " " + turn.n + "/" + turn.of;
+  }
+
+  // a draft's one button works only while slack is there
+  function gate(card){
+    var link = part(card, "approve");
+    var url = card.getAttribute("data-url");
+    var up = slack === "connected";
+    if (up && url) link.href = url; else link.removeAttribute("href");
+    link.classList.toggle("off", !up || !url);
+    fill(card, "note", up ? "approve, edit or reject on the app's home tab" : "once slack is back");
+  }
+
+  function shut(trouble){
+    down = trouble;
+    composer.classList.toggle("off", !!trouble);
+    words.disabled = send.disabled = !!trouble;
+    words.placeholder = trouble ? trouble.box : "ask your claude…";
+    send.classList.toggle("off", !!trouble);
+  }
+
+  function clear(key){
+    if (!shown[key]) return;
+    shown[key].card.remove();
+    drop(shown[key].row);
+    delete shown[key];
+  }
+
+  // claude is well again: its troubles go, and what was held no longer is
+  function recover(){
+    Object.keys(shown).forEach(function(key){ if (stopper(key)) clear(key); });
+    if (!down) return;
+    shut(null);
+    held.splice(0).forEach(function(h){
+      h.line.className = "meter quiet";
+      h.line.textContent = h.meter;
+    });
+  }
+
+  function light(id, word, well){
+    var item = byId(id).firstElementChild;
+    item.className = !word ? "s wait" : (well ? "s" : "s bad");
+    item.lastChild.textContent = " " + (word || "?");
+  }
+
+  function showFolder(open){
+    pop.hidden = !open;
+    fold.classList.toggle("on", open);
+    fold.setAttribute("aria-expanded", String(open));
+    fold.textContent = "📁 " + folder + (open ? " ▴" : " ▾");
+  }
+
+  function span(cls, text){
+    var e = document.createElement("span");
+    e.className = cls;
+    e.textContent = text;
+    return e;
+  }
+
+  // the popover's rows: the folders claude worked in lately, newest first
+  function showRecents(dirs, room){
+    var rows = dirs.map(function(dir){
+      var row = document.createElement("div");
+      row.className = dir === folder ? "on" : "";
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.append(span("av", "📁"), span("mono", dir));
+      if (dir === room) row.append(span("roomtag", "room"));
+      if (dir === folder) row.append(span("q", "this chat"));
+      function pick(){
+        showFolder(false);
+        post("/api/chat/folder", {dir: dir});
+      }
+      row.addEventListener("click", pick);
+      row.addEventListener("keydown", function(event){
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        pick();
+      });
+      return row;
+    });
+    recents.replaceChildren.apply(recents, rows);
+  }
+
+  // one of the rail's lists about the room, with a row for each of rows, as write
+  // fills it. with none it says "nothing."
+  function showRows(list, none, rows, write){
+    var made = rows.map(function(r){
+      var row = document.createElement("div");
+      row.className = "q";
+      write(row, r);
+      return row;
+    });
+    byId(list).replaceChildren.apply(byId(list), made);
+    byId(none).hidden = made.length > 0;
+  }
+
+  // the questions waiting on the other claude
+  function showInFlight(rows){
+    showRows("flight", "flight-none", rows, function(row, r){
+      var turn = r.turn && r.turn.of > 0 ? " · " + r.turn.n + "/" + r.turn.of : "";
+      row.append("🤖 your claude → " + r.who, document.createElement("br"),
+        span("quiet", "“" + r.text + "” · waiting" + turn));
+    });
+  }
+
+  // what came from the room and waits for claude, counted
+  function showHeld(rows){
+    showRows("held-rows", "held-none", rows, function(row, r){
+      row.textContent = "❓ " + r.who + " · " + r.text;
+    });
+    byId("held-n").textContent = String(rows.length);
+    byId("held-n").hidden = rows.length === 0;
+  }
+
+  // the rail's teammate row: nothing known, a bot to add, or the one added. a bot
+  // to add needs you too, and that row shows where the chips hide this one
+  function showTeammate(mate){
+    var state = mate ? mate.state : "";
+    var name = (mate && mate.name) || "your teammate";
+    var title = "teammate's bot", note = "nothing known yet.";
+    offered = state === "offer" ? mate.user : "";
+    if (state === "offer") {
+      title = name + "'s bot: not added";
+      note = "it joined the room.";
+    } else if (state === "added") {
+      title = "teammate's bot: added";
+      note = mate.name || "";
+    }
+    byId("mate").className = state === "added" ? "stat" : "stat wait";
+    byId("mate-name").textContent = title;
+    byId("mate-note").textContent = note;
+    mateAdd.textContent = "add " + name + "'s bot";
+    mateAdd.hidden = state !== "offer";
+    mateNeed.textContent = mateAdd.textContent;
+    mateNeed.hidden = mateAdd.hidden;
+    count();
+  }
+
+  function link(href, text){
+    var a = document.createElement("a");
+    // only the app's own page in slack is ever linked to
+    if (href && href.indexOf("https://api.slack.com/apps/") === 0) a.href = href;
+    a.target = "_blank";
+    a.rel = "noopener";
+    a.textContent = text;
+    return a;
+  }
+
+  // a refused token's card names what slack turned away, with the way to its
+  // page, and says of the other token that it still works
+  function showTokens(card, d){
+    var under = part(card, "line").parentNode;
+    var both = d.token === "both";
+    (both ? ["bot", "app"] : [d.token]).forEach(function(kind){
+      var row = document.createElement("p");
+      row.append(span("err", kind + " token"));
+      if (d.link) row.append(" · ", link(d.link, "open basic information in slack ↗"));
+      under.appendChild(row);
+    });
+    if (both) return;
+    var row = document.createElement("p");
+    row.append((d.token === "bot" ? "app" : "bot") + " token: ", span("ok", "still works."));
+    under.appendChild(row);
+  }
+
+  // another chat takes this one's place: nothing of it stays
+  function reset(){
+    Object.keys(tools).forEach(function(id){ clearInterval(tools[id].timer); });
+    tools = Object.create(null);
+    live = null;
+    asks = Object.create(null);
+    askers = Object.create(null);
+    replies = Object.create(null);
+    drafts = [];
+    held = [];
+    shown = Object.create(null);
+    log.replaceChildren();
+    byId("needs").replaceChildren(); // the rows of all of the above
+    count();
+    byId("first").hidden = false; // until there is something to show
+    working(false);
+    shut(null);
+  }
+
+  // an ask's card that can't be answered from here any more: its buttons go, and
+  // so does its rail row
+  function retire(asked, word){
+    var said = document.createElement("span");
+    said.className = "quiet";
+    said.textContent = word;
+    part(asked.card, "acts").replaceChildren(said);
+    drop(asked.row);
+  }
+
+  // one of the ended session's two ways back: both wait while it goes
+  function restarts(button, both, path){
+    function lock(on){ both.forEach(function(b){ b.disabled = on; }); }
+    button.addEventListener("click", function(){
+      lock(true);
+      post(path, {}).then(function(){ lock(false); });
+    });
+  }
+
+  // the chat's buttons: what comes of them arrives on the event stream
+  function post(path, body){
+    sorry.hidden = true;
+    return fetch(path, {
+      method: "POST",
+      cache: "no-store",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify(body)
+    }).then(function(res){
+      if (!res.ok) throw new Error(path + " " + res.status);
+      return true;
+    }).catch(function(){
+      sorry.textContent = "that didn't go through: the seat didn't take it.";
+      sorry.hidden = false;
+      return false;
+    });
+  }
+
+  function answer(card, id, how){
+    var buttons = card.querySelectorAll("button");
+    function lock(on){ buttons.forEach(function(button){ button.disabled = on; }); }
+    lock(true);
+    post("/api/chat/" + how, {id: id}).then(function(sent){ if (!sent) lock(false); });
+  }
+
+  // one for each kind in events.go
+  var on = {
+    user_msg: function(d){
+      close();
+      var card = clone("t-me");
+      fill(card, "by", "you" + stamp());
+      fill(card, "text", d.text);
+      add(card);
+    },
+    claude_delta: function(d){
+      var b = bubble();
+      b.raw += d.text;
+      inline(b.text, b.raw);
+      b.caret.hidden = false;
+      working(true);
+    },
+    claude_text: function(d){
+      var b = bubble();
+      b.raw = d.text;
+      inline(b.text, d.text);
+      close();
+    },
+    tool_start: function(d){
+      var line = document.createElement("span");
+      var began = Date.now();
+      function tick(){ toolLine(line, d.label, Math.floor((Date.now() - began) / 1000) + "s"); }
+      end(d.id, "", false);
+      line.className = "run";
+      tick();
+      tools[d.id] = {line: line, label: d.label, timer: setInterval(tick, 1000)};
+      bubble().tools.appendChild(line);
+      working(true);
+    },
+    tool_end: function(d){
+      end(d.id, d.summary, d.error);
+    },
+    ask: function(d){
+      var card = clone("t-perm");
+      var always = card.querySelector('[data-answer="always"]');
+      fill(card, "title", d.tool === "Bash" ? "claude wants to run a command" : "claude wants to use " + d.tool);
+      fill(card, "what", d.what);
+      fill(card, "folder", d.folder ? "in " + d.folder : "");
+      // with no rule there is nothing narrow enough to always allow
+      always.hidden = !d.rule;
+      always.textContent = "always allow " + d.rule;
+      card.querySelectorAll("[data-answer]").forEach(function(button){
+        button.addEventListener("click", function(){ answer(card, d.id, button.getAttribute("data-answer")); });
+      });
+      add(card);
+      // a seat that was restarted counts its asks from the start again: an older
+      // card under this id mustn't answer this one
+      if (asks[d.id]) retire(asks[d.id], "no longer open");
+      asks[d.id] ={card: card, row: need("🔐 allow " + (d.rule || d.tool) + "?", card)};
+      // claude is mid-turn, waiting on this: it can still be stopped
+      working(true);
+    },
+    ask_done: function(d){
+      var asked = asks[d.id];
+      if (!asked) return;
+      delete asks[d.id];
+      retire(asked, d.answer === "allow" ? "allowed" : (d.answer === "always" ? "always allowed" : "denied"));
+    },
+    room_q: function(d){
+      var card = clone("t-room");
+      var line = part(card, "meter");
+      fill(card, "who", d.who);
+      fill(card, "where", (d.channel ? " · #" + d.channel : "") + (d.time ? " · " + d.time : ""));
+      fill(card, "text", d.text);
+      if (down) {
+        line.textContent = down.held;
+        held.push({line: line, meter: meter(d.turn)});
+      } else {
+        line.className = "meter quiet";
+        line.textContent = meter(d.turn);
+      }
+      askers[d.item] = d.who;
+      add(card);
+    },
+    draft: function(d){
+      var card = clone("t-draft");
+      fill(card, "channel", d.channel);
+      fill(card, "persona", d.persona);
+      inline(part(card, "text"), d.text);
+      fill(card, "turn", d.turn ? "turn " + d.turn.n + "/" + d.turn.of : "");
+      // the web's way in where the app's isn't given
+      card.setAttribute("data-url", d.approve_url || d.approve_web || "");
+      gate(card);
+      add(card);
+      drafts.push(card);
+      drop(replies[d.item]);
+      replies[d.item] = need("📝 reply " + (askers[d.item] ? "to " + askers[d.item] : "in #" + d.channel) + " · in slack ↗", card);
+    },
+    status: function(d){
+      var well = d.claude === "ready" || d.claude === "working…";
+      var answered = byId("answered");
+      slack = d.slack;
+      claudeWord = d.claude;
+      var word = d.slack;
+      if (d.slack === "connected") {
+        if (d.slack_bot) word += " · @" + d.slack_bot;
+        if (d.slack_room) word += " · #" + d.slack_room;
+        clear("no_slack");
+        clear("token_refused");
+      }
+      light("strip-slack", word, d.slack === "connected");
+      light("strip-claude", d.claude, well);
+      showTeammate(d.teammate);
+      showInFlight(d.in_flight || []);
+      showHeld(d.held || []);
+      folder = d.folder;
+      byId("folder").hidden = !folder;
+      showRecents(d.recent || [], d.room_folder);
+      showFolder(!!folder && !pop.hidden);
+      if (d.version) byId("strip-version").firstElementChild.textContent = d.version;
+      answered.textContent = d.answered_today + " answered today";
+      answered.hidden = !(d.answered_today > 0);
+      drafts.forEach(gate);
+      if (well) recover();
+    },
+    trouble: function(d){
+      var stops = stopper(d.key);
+      var card = clone("t-trouble");
+      var button = part(card, "action");
+      var again = part(card, "check");
+      fill(card, "tag", stops ? stops.tag : "SOMETHING SMELLS OFF");
+      fill(card, "title", d.title);
+      inline(part(card, "line"), d.line);
+      // only the ended session's buttons take a press: under the other keys, which
+      // only the demo gives an action, nothing is behind it
+      button.textContent = d.action;
+      button.hidden = !d.action;
+      // a session that ended is a card in the chat, the rest are banners
+      if (d.key === "session_ended") {
+        var fresh = part(card, "fresh"), copy = part(card, "copy");
+        var acts = document.createElement("div");
+        acts.className = "acts";
+        acts.append(button, fresh, copy);
+        card.appendChild(acts);
+        card.className = "ended";
+        button.classList.add("small");
+        fresh.hidden = !!d.fresh; // the main button does that already
+        restarts(button, [button, fresh], d.fresh ? "/api/chat/fresh" : "/api/chat/resume");
+        restarts(fresh, [button, fresh], "/api/chat/fresh");
+        copy.hidden = !d.said;
+        copy.addEventListener("click", function(){
+          if (navigator.clipboard) {
+            navigator.clipboard.writeText(d.said).then(function(){
+              copy.textContent = "copied";
+            }, function(){
+              copy.textContent = "couldn't copy it";
+            });
+          }
+        });
+      }
+      // claude not found, or logged out: it can be asked again. setup's links
+      // name these two by the same ids
+      var id = d.key === "no_claude" ? "e2" : (d.key === "not_logged_in" ? "e2b" : "");
+      if (id) {
+        card.id = id;
+        again.hidden = false;
+        again.addEventListener("click", function(){
+          again.disabled = true;
+          post("/api/chat/check", {}).then(function(){ again.disabled = false; });
+        });
+      }
+      if (d.key === "no_slack") {
+        var since = part(card, "since");
+        since.textContent = "since " + d.since + " · retry " + d.retry;
+        since.hidden = false;
+      }
+      if (d.key === "token_refused") showTokens(card, d);
+      // slack is in one trouble at a time too, and it says so on every retry:
+      // a card already there is replaced where it stands
+      if (d.key === "no_slack" || d.key === "token_refused") {
+        clear(d.key === "no_slack" ? "token_refused" : "no_slack");
+        if (shown[d.key]) {
+          shown[d.key].card.replaceWith(card);
+          shown[d.key].card = card;
+          return;
+        }
+      }
+      clear(d.key);
+      // claude is in one trouble at a time: the newest says which
+      if (stops) Object.keys(shown).forEach(function(key){ if (stopper(key)) clear(key); });
+      add(card);
+      shown[d.key] = {card: card, row: stops ? need(stops.row, card) : null};
+      if (stops) {
+        finish();
+        shut(stops);
+      }
+    },
+    history: function(d){
+      // the status ahead of this says whether a turn is under way
+      var busy = claudeWord === "working…";
+      reset();
+      replaying = true;
+      (d.events || []).forEach(function(e){
+        if (e.kind !== "history" && Object.prototype.hasOwnProperty.call(on, e.kind)) on[e.kind](e.data);
+      });
+      replaying = false;
+      // with none under way, nothing of a past one is still running
+      if (!busy) finish();
+    },
+    turn_end: function(){
+      if (!replaying) claudeWord = "";
+      finish();
+    }
+  };
+
+  Object.keys(on).forEach(function(kind){
+    seatEvents.addEventListener(kind, function(e){
+      var page = document.documentElement;
+      // provisional: this close to the bottom is reading the newest. the
+      // settings, in the chat's place, stay where they are
+      var atEnd = location.hash !== "#settings" && page.scrollHeight - window.scrollY - page.clientHeight < 80;
+      on[kind](JSON.parse(e.data));
+      if (atEnd) window.scrollTo(0, page.scrollHeight);
+    });
+  });
+
+  send.addEventListener("click", function(){
+    var text = words.value.trim();
+    if (!text) return;
+    post("/api/chat/send", {text: text}).then(function(sent){
+      // what didn't go stays in the box
+      if (sent && words.value.trim() === text) words.value = "";
+    });
+  });
+  stop.addEventListener("click", function(){ post("/api/chat/stop", {}); });
+  // the offer has two buttons: a press on either takes both
+  function accept(){
+    mateAdd.disabled = mateNeed.disabled = true;
+    // what comes of it arrives in a status
+    post("/api/teammate/accept", {user: offered}).then(function(){ mateAdd.disabled = mateNeed.disabled = false; });
+  }
+  mateAdd.addEventListener("click", accept);
+  mateNeed.addEventListener("click", accept);
+  fold.addEventListener("click", function(e){
+    e.preventDefault();
+    showFolder(pop.hidden);
+  });
+  choose.addEventListener("click", function(){
+    choose.disabled = true; // one picker at a time
+    // answered once the picker is closed
+    post("/api/chat/folder", {choose: true}).then(function(sent){
+      choose.disabled = false;
+      if (sent) showFolder(false);
+    });
+  });
+})();
+</script>
+<script>
+// the settings: asked of the seat each time they are shown, and after each change
+(function(){
+  function byId(id){ return document.getElementById(id); }
+  var desk = document.querySelector("main.desk"), prefs = byId("prefs"), sorry = byId("set-sorry");
+  var picker = byId("set-room-pick"), change = byId("set-room-change");
+  var asked = 0, newest = 0; // requests made, and the latest one whose answer is shown
+
+  // what the seat, slack and the disk say only ever goes onto the page as text
+  function made(tag, cls, words){
+    var e = document.createElement(tag);
+    e.className = cls;
+    e.textContent = words;
+    return e;
+  }
+
+  function put(id, words){ byId(id).textContent = words; }
+
+  function fillWith(id, parts){
+    var node = byId(id);
+    node.replaceChildren.apply(node, parts);
+  }
+
+  function mark(ok, words){ return made("span", ok ? "ok" : "err", words + (ok ? " ✓" : " ✗")); }
+
+  // the folders the room folder can move to
+  function showRoomChoices(dirs, room){
+    var rows = dirs.map(function(dir){
+      var row = made("div", dir === room ? "on" : "", "");
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.append(made("span", "av", "📁"), made("span", "mono", dir));
+      function pick(){
+        send(null, "/api/settings/room", {dir: dir}).then(function(sent){ if (sent) openPicker(false); });
+      }
+      row.addEventListener("click", pick);
+      row.addEventListener("keydown", function(event){
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        pick();
+      });
+      return row;
+    });
+    fillWith("set-recent", rows);
+  }
+
+  // the default rules are fixed: only a saved one can be removed, from its folder
+  function showAllowed(fixed, saved){
+    fillWith("set-fixed", fixed.map(function(rule){
+      var row = made("div", "allowed", "");
+      row.append(made("code", "", rule), made("span", "quiet", "fixed"));
+      return row;
+    }));
+    var rows = [];
+    Object.keys(saved).sort().forEach(function(folder){
+      rows.push(made("div", "from mono", folder));
+      saved[folder].forEach(function(rule){
+        var row = made("div", "allowed", "");
+        var remove = made("button", "aslink", "remove");
+        remove.type = "button";
+        remove.addEventListener("click", function(){
+          send(remove, "/api/settings/rule", {folder: folder, rule: rule});
+        });
+        row.append(made("code", "", rule), remove);
+        rows.push(row);
+      });
+    });
+    if (!rows.length) rows.push(made("div", "from quiet", "nothing saved yet."));
+    fillWith("set-rules", rows);
+  }
+
+  function showValues(d){
+    var mate = d.teammate || {};
+    put("set-slack", d.slack_bot ? "bot @" + d.slack_bot : "slack hasn't named the bot yet");
+    put("set-bot", d.bot_token || "none saved");
+    put("set-app", d.app_token || "none saved");
+    put("set-me", d.owner_name || d.owner_user_id || "nobody picked");
+    put("set-channel", d.slack_room ? "#" + d.slack_room : d.room_channel_id || "no room picked");
+    put("set-review", d.review_name || d.review_channel_id || "no reviews for now");
+    var gh = d.gh.found && d.gh.loggedIn;
+    byId("set-reviews").classList.toggle("greyed", !gh);
+    put("set-gh", gh ? "gh found and logged in" : "install gh and log in");
+    var named = mate.name && mate.user === d.other_bot_user_id;
+    put("set-other", named ? "@" + mate.name : d.other_bot_user_id || "none yet");
+    put("set-project", d.project_dir || "none");
+    put("set-room-dir", d.room_dir || "none yet");
+    showRoomChoices(d.recent || [], d.room_dir);
+    var claude = d.claude;
+    var parts = [mark(claude.installed, "installed"), " · ", mark(claude.installed && claude.loggedIn, "logged in")];
+    if (claude.version) parts.push(" · ", made("span", "mono", "claude " + claude.version));
+    fillWith("set-claude", parts);
+    showAllowed(d.fixed || [], d.rules || {});
+  }
+
+  // asks the seat, or tells it: an answer with a body is the settings as they are
+  // now, and a cancelled folder picker answers with none
+  function send(button, path, body){
+    var options = {cache: "no-store"};
+    if (body) {
+      options.method = "POST";
+      options.headers = {"Content-Type": "application/json"};
+      options.body = JSON.stringify(body);
+    }
+    var turn = ++asked;
+    sorry.hidden = true;
+    if (button) button.disabled = true;
+    return fetch(path, options).then(function(res){
+      if (!res.ok) return res.text().then(function(said){ throw new Error(said); });
+      return res.status === 204 ? null : res.json();
+    }).then(function(d){
+      if (button) button.disabled = false;
+      // one that comes back after a later one's answer is out of date
+      if (d && turn > newest) {
+        newest = turn;
+        showValues(d);
+      }
+      return true;
+    }).catch(function(err){
+      if (button) button.disabled = false;
+      sorry.textContent = "that didn't go through: " + (err.message.trim() || "the seat didn't take it.");
+      sorry.hidden = false;
+      return false;
+    });
+  }
+
+  function openPicker(open){
+    picker.hidden = !open;
+    change.setAttribute("aria-expanded", String(open));
+  }
+
+  // #settings shows the settings in the chat's place; anything else is the chat
+  function route(){
+    var open = location.hash === "#settings";
+    desk.hidden = open;
+    prefs.hidden = !open;
+    if (!open) return;
+    byId("folder-pop").hidden = true;
+    openPicker(false);
+    window.scrollTo(0, 0);
+    send(null, "/api/settings");
+  }
+
+  change.addEventListener("click", function(){ openPicker(picker.hidden); });
+  byId("set-choose").addEventListener("click", function(){
+    // one picker at a time: answered once it is closed
+    send(byId("set-choose"), "/api/settings/room", {choose: true}).then(function(sent){
+      if (sent) openPicker(false);
+    });
+  });
+  byId("set-check").addEventListener("click", function(){
+    send(byId("set-check"), "/api/settings/check", {});
+  });
+  byId("set-quit").addEventListener("click", function(){
+    var button = byId("set-quit");
+    // once the seat has gone, the health poll shows the stopped seat's overlay
+    send(button, "/api/quit", {}).then(function(sent){ button.disabled = sent; });
+  });
+  window.addEventListener("hashchange", route);
+  route();
+})();
+</script>
+{{end}}
+</body>
+</html>

@@ -1,0 +1,318 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "⚙️ morgan's claude · per channel",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🟢 seat online · one name and personality per channel · riley sees the name on every post"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "← waiting area",
+            "emoji": true
+          },
+          "action_id": "home",
+          "value": "home"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "🔄 refresh channels",
+            "emoji": true
+          },
+          "action_id": "refresh_channels",
+          "value": "refresh"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*<https://work.slack.com/archives/C0VEGAN|#veganizer>* · the room · morgan, riley, both claudes\nposts as *🦉 biscuit* `:owl:`"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "personality: *patient explainer* · walks through the why, cites file:line"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "applies from the next draft"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "personality",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "personality",
+            "emoji": true
+          },
+          "initial_option": {
+            "text": {
+              "type": "plain_text",
+              "text": "patient explainer · walks through the why, cites file:line",
+              "emoji": true
+            },
+            "value": "C0VEGAN:explainer"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "patient explainer · walks through the why, cites file:line",
+                "emoji": true
+              },
+              "value": "C0VEGAN:explainer"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "terse reviewer · blocking issues first, no praise, no filler",
+                "emoji": true
+              },
+              "value": "C0VEGAN:terse"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "pair partner · thinks aloud, asks one clarifying question",
+                "emoji": true
+              },
+              "value": "C0VEGAN:pair"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "release captain · risk, rollback and who's hit, then the fix",
+                "emoji": true
+              },
+              "value": "C0VEGAN:captain"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "dry butler · formal, understated, faintly disappointed",
+                "emoji": true
+              },
+              "value": "C0VEGAN:butler"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "chaos goblin · correct answers, unhinged delivery",
+                "emoji": true
+              },
+              "value": "C0VEGAN:goblin"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ name & icon",
+            "emoji": true
+          },
+          "action_id": "edit_name",
+          "value": "C0VEGAN"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "↺ default",
+            "emoji": true
+          },
+          "action_id": "reset_persona",
+          "value": "C0VEGAN"
+        }
+      ],
+      "block_id": "set:C0VEGAN"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "sample · _short version: yes. long version: the unique index lands in `20261102_invoice_runs.sql`, so…_"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*<https://work.slack.com/archives/C0PR|#pr-reviews>* · pr reviews · 👀 or @-mention\nposts as *🧐 nitpick* `:face_with_monocle:`"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "personality: *terse reviewer* · blocking issues first, no praise, no filler"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "applies from the next draft"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "static_select",
+          "action_id": "personality",
+          "placeholder": {
+            "type": "plain_text",
+            "text": "personality",
+            "emoji": true
+          },
+          "initial_option": {
+            "text": {
+              "type": "plain_text",
+              "text": "terse reviewer · blocking issues first, no praise, no filler",
+              "emoji": true
+            },
+            "value": "C0PR:terse"
+          },
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "patient explainer · walks through the why, cites file:line",
+                "emoji": true
+              },
+              "value": "C0PR:explainer"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "terse reviewer · blocking issues first, no praise, no filler",
+                "emoji": true
+              },
+              "value": "C0PR:terse"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "pair partner · thinks aloud, asks one clarifying question",
+                "emoji": true
+              },
+              "value": "C0PR:pair"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "release captain · risk, rollback and who's hit, then the fix",
+                "emoji": true
+              },
+              "value": "C0PR:captain"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "dry butler · formal, understated, faintly disappointed",
+                "emoji": true
+              },
+              "value": "C0PR:butler"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "chaos goblin · correct answers, unhinged delivery",
+                "emoji": true
+              },
+              "value": "C0PR:goblin"
+            }
+          ]
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ name & icon",
+            "emoji": true
+          },
+          "action_id": "edit_name",
+          "value": "C0PR"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "↺ default",
+            "emoji": true
+          },
+          "action_id": "reset_persona",
+          "value": "C0PR"
+        }
+      ],
+      "block_id": "set:C0PR"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "sample · _🔴 `pdf/job.go:41` retry reuses the idempotency key. fix before merge._"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "a channel shows here once the bot is invited · `/invite @morgan-claude`"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🏷️ names are display only: mention the bot as *@morgan-claude*; slack keeps the APP badge on every post"
+        }
+      ]
+    }
+  ]
+}

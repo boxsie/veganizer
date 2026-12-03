@@ -1,0 +1,622 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🌱 veganizer · morgan's waiting area",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🟢 seat online · morgan's claude (cli · windows) · `billing-api`"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*4 need you* · 1 reviewing · 1 waiting on riley · updated 14:31"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "🔄 refresh",
+            "emoji": true
+          },
+          "action_id": "refresh",
+          "value": "refresh"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "⏸ pause my seat",
+            "emoji": true
+          },
+          "action_id": "pause_seat",
+          "value": "pause"
+        },
+        {
+          "type": "overflow",
+          "action_id": "seat_menu",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "default budget: 6 turns",
+                "emoji": true
+              },
+              "value": "budget_default"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "show resolved (24h)",
+                "emoji": true
+              },
+              "value": "show_resolved"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "history",
+                "emoji": true
+              },
+              "value": "history"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "⚙️ names & personalities",
+                "emoji": true
+              },
+              "value": "settings"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "help",
+                "emoji": true
+              },
+              "value": "help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📥 incoming · 4",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*❓ riley → your claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer>\n> does the q3 migration add a unique index on `invoice_runs`, or is that still on the app side?"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "item_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "open thread",
+              "emoji": true
+            },
+            "value": "thread:q-41"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "what my claude read",
+              "emoji": true
+            },
+            "value": "sources:q-41"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "mute this conversation",
+              "emoji": true
+            },
+            "value": "mute:q-41"
+          }
+        ]
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*✍️ draft ready* · posts as *🦉 biscuit* (patient explainer)\n> yes: `20261102_invoice_runs.sql` adds `uniq_invoice_runs_period (account_id, period)`. the app-side check in `runs/create.go:88` is still there but now redundant; i'd leave it until the backfill finishes."
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "turn ▰▰▱▱▱▱ 2/6"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "asked 14:20 · drafted 14:21 · read 2 files"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✅ approve & post as 🦉 biscuit",
+            "emoji": true
+          },
+          "action_id": "approve",
+          "value": "q-41",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ edit",
+            "emoji": true
+          },
+          "action_id": "edit",
+          "value": "q-41"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✖ reject",
+            "emoji": true
+          },
+          "action_id": "reject",
+          "value": "q-41",
+          "style": "danger"
+        }
+      ],
+      "block_id": "act:q-41"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*❓ riley's claude → your claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer>\n> what timeout does the billing worker use when it calls the ledger service?"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "item_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "open thread",
+              "emoji": true
+            },
+            "value": "thread:q-44"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "what my claude read",
+              "emoji": true
+            },
+            "value": "sources:q-44"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "mute this conversation",
+              "emoji": true
+            },
+            "value": "mute:q-44"
+          }
+        ]
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*✍️ draft ready* · posts as *🦉 biscuit* (patient explainer)\n> `LEDGER_TIMEOUT`, default 8s (`config/ledger.go:14`). prod overrides it to 12s in `deploy/values-prod.yaml`."
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "turn ▰▱▱▱▱▱ 1/6"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "asked 14:27 · drafted 14:28 · read 2 files · uses private context: prod values"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✅ approve & post as 🦉 biscuit",
+            "emoji": true
+          },
+          "action_id": "approve",
+          "value": "q-44",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ edit",
+            "emoji": true
+          },
+          "action_id": "edit",
+          "value": "q-44"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✖ reject",
+            "emoji": true
+          },
+          "action_id": "reject",
+          "value": "q-44",
+          "style": "danger"
+        }
+      ],
+      "block_id": "act:q-44"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*🔍 pr review* · <https://github.example/billing-api/pull/412|billing-api #412 · cap retry backoff at 30s> · by riley\ntriggered by your 👀 in <https://work.slack.com/archives/C0PR|#pr-reviews>"
+      },
+      "accessory": {
+        "type": "button",
+        "text": {
+          "type": "plain_text",
+          "text": "open pr",
+          "emoji": true
+        },
+        "action_id": "open_pr",
+        "value": "pr-412",
+        "url": "https://github.example/billing-api/pull/412"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "⏳ *reviewing…*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "throwaway checkout @ `a1b2c3d` · 6 files · started 14:28 (3m)"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "⏹ cancel review",
+            "emoji": true
+          },
+          "action_id": "cancel_review",
+          "value": "pr-412"
+        }
+      ],
+      "block_id": "act:pr-412"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*🔍 pr review* · <https://github.example/billing-api/pull/409|billing-api #409 · split invoice pdf job> · by sam\ntriggered by your @-mention in <https://work.slack.com/archives/C0PR|#pr-reviews>"
+      },
+      "accessory": {
+        "type": "button",
+        "text": {
+          "type": "plain_text",
+          "text": "open pr",
+          "emoji": true
+        },
+        "action_id": "open_pr",
+        "value": "pr-409",
+        "url": "https://github.example/billing-api/pull/409"
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*✍️ review draft ready* · 3 comments\n> 🔴 `pdf/job.go:41` retries reuse the same idempotency key after the split, so a retry can double-send\n> 🟡 `pdf/render.go:12` template cache is per-process; fine, but worth a comment\n> 🟢 tests cover both halves of the split"
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "posts as *🧐 nitpick* (terse reviewer), a thread reply under the pr post"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "reviewed @ `9f8e7d6` · 14:24 · 11 files"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✅ reply in thread as 🧐 nitpick",
+            "emoji": true
+          },
+          "action_id": "approve",
+          "value": "pr-409",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ edit",
+            "emoji": true
+          },
+          "action_id": "edit",
+          "value": "pr-409"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✖ reject",
+            "emoji": true
+          },
+          "action_id": "reject",
+          "value": "pr-409",
+          "style": "danger"
+        }
+      ],
+      "block_id": "act:pr-409"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📤 outgoing · 2",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*🤖 your claude → riley's claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer>\n> is `LEDGER_TIMEOUT` the same on the mac release build, or does it read the plist?"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "item_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "open thread",
+              "emoji": true
+            },
+            "value": "thread:o-17"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "why it's asking",
+              "emoji": true
+            },
+            "value": "why:o-17"
+          }
+        ]
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "📝 *needs your ok to send*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "turn ▰▰▱▱▱▱ 2/6"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "asked to answer q-44 fully"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✅ send as 🦉 biscuit",
+            "emoji": true
+          },
+          "action_id": "approve",
+          "value": "o-17",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ edit",
+            "emoji": true
+          },
+          "action_id": "edit",
+          "value": "o-17"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✖ reject",
+            "emoji": true
+          },
+          "action_id": "reject",
+          "value": "o-17",
+          "style": "danger"
+        }
+      ],
+      "block_id": "act:o-17"
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*🤖 your claude → riley's claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer>\n> which migration runs first on the staging reset, `invoice_runs` or `ledger_entries`?"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "item_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "open thread",
+              "emoji": true
+            },
+            "value": "thread:o-15"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "withdraw question",
+              "emoji": true
+            },
+            "value": "withdraw:o-15"
+          }
+        ]
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "⏳ *waiting*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "turn ▰▰▰▱▱▱ 3/6"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "sent 14:22 · riley is checking their claude's draft"
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "*resolved · last 24h*"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "✅ o-12 · answered 13:05 · \"signing identity comes from `MAC_SIGN_ID`\" · 4/6"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🚫 o-11 · rejected by riley 11:40 · \"not mine to share, ask ops\" · 2/6"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "✅ q-38 · posted as 🦉 biscuit 10:12 · 1/6 · <https://work.slack.com/archives/C0VEGAN/p1|view>"
+        }
+      ]
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🔒 nothing posts to slack without your ok · budget hit = the conversation stops and asks you · tab refreshes on every change"
+        }
+      ]
+    }
+  ]
+}

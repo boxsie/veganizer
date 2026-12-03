@@ -1,0 +1,247 @@
+{
+  "type": "home",
+  "blocks": [
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "🌱 veganizer · morgan's waiting area",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🟢 seat online · morgan's claude (cli · windows) · `billing-api`"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "*1 needs you* · 1 conversation stopped · updated 14:41"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "🔄 refresh",
+            "emoji": true
+          },
+          "action_id": "refresh",
+          "value": "refresh"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "⏸ pause my seat",
+            "emoji": true
+          },
+          "action_id": "pause_seat",
+          "value": "pause"
+        },
+        {
+          "type": "overflow",
+          "action_id": "seat_menu",
+          "options": [
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "default budget: 6 turns",
+                "emoji": true
+              },
+              "value": "budget_default"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "show resolved (24h)",
+                "emoji": true
+              },
+              "value": "show_resolved"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "history",
+                "emoji": true
+              },
+              "value": "history"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "⚙️ names & personalities",
+                "emoji": true
+              },
+              "value": "settings"
+            },
+            {
+              "text": {
+                "type": "plain_text",
+                "text": "help",
+                "emoji": true
+              },
+              "value": "help"
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📥 incoming",
+        "emoji": true
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "nothing waiting."
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "header",
+      "text": {
+        "type": "plain_text",
+        "text": "📤 outgoing · 1",
+        "emoji": true
+      }
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "*🛑 budget hit · your claude → riley's claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer>\n> so `ledger_entries` has to run before the `invoice_runs` backfill, or is the fk deferred on staging?"
+      },
+      "accessory": {
+        "type": "overflow",
+        "action_id": "item_menu",
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "open thread",
+              "emoji": true
+            },
+            "value": "thread:c-9"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "show all 6 turns",
+              "emoji": true
+            },
+            "value": "turns:c-9"
+          }
+        ]
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🛑 *stopped · held, not sent*"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "turn ▰▰▰▰▰▰ 6/6"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "topic: staging reset migration order"
+        },
+        {
+          "type": "mrkdwn",
+          "text": "last: riley's claude answered 14:40"
+        }
+      ]
+    },
+    {
+      "type": "actions",
+      "elements": [
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "➕ 3 more turns",
+            "emoji": true
+          },
+          "action_id": "budget_add",
+          "value": "c-9:3",
+          "style": "primary"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✅ send held draft (+1)",
+            "emoji": true
+          },
+          "action_id": "approve",
+          "value": "c-9:held"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✏️ edit",
+            "emoji": true
+          },
+          "action_id": "edit",
+          "value": "c-9:held"
+        },
+        {
+          "type": "button",
+          "text": {
+            "type": "plain_text",
+            "text": "✋ end conversation",
+            "emoji": true
+          },
+          "action_id": "end_convo",
+          "value": "c-9",
+          "style": "danger"
+        }
+      ],
+      "block_id": "act:c-9"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "ending posts nothing; your claude is told the conversation is over."
+        }
+      ]
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "🔒 nothing posts to slack without your ok · budget hit = the conversation stops and asks you · tab refreshes on every change"
+        }
+      ]
+    }
+  ]
+}

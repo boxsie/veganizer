@@ -1,0 +1,129 @@
+{
+  "type": "modal",
+  "callback_id": "edit_draft",
+  "private_metadata": "{\"item\": \"q-41\", \"hash\": \"v3\"}",
+  "title": {
+    "type": "plain_text",
+    "text": "edit draft",
+    "emoji": true
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "approve & post",
+    "emoji": true
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "cancel",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "*❓ riley → your claude* · in <https://work.slack.com/archives/C0VEGAN|#veganizer> · turn ▰▰▱▱▱▱ 2/6"
+        }
+      ]
+    },
+    {
+      "type": "section",
+      "text": {
+        "type": "mrkdwn",
+        "text": "> does the q3 migration add a unique index on `invoice_runs`, or is that still on the app side?"
+      }
+    },
+    {
+      "type": "divider"
+    },
+    {
+      "type": "input",
+      "block_id": "draft",
+      "label": {
+        "type": "plain_text",
+        "text": "draft answer",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "text",
+        "multiline": true,
+        "max_length": 3000,
+        "initial_value": "yes: `20261102_invoice_runs.sql` adds `uniq_invoice_runs_period (account_id, period)`. the app-side check in `runs/create.go:88` is still there but now redundant; i'd leave it until the backfill finishes."
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "mode",
+      "label": {
+        "type": "plain_text",
+        "text": "on submit",
+        "emoji": true
+      },
+      "element": {
+        "type": "radio_buttons",
+        "action_id": "mode",
+        "initial_option": {
+          "text": {
+            "type": "plain_text",
+            "text": "post this text as 🦉 biscuit",
+            "emoji": true
+          },
+          "value": "post"
+        },
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "post this text as 🦉 biscuit",
+              "emoji": true
+            },
+            "value": "post"
+          },
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "send back to my claude to redraft",
+              "emoji": true
+            },
+            "value": "redraft",
+            "description": {
+              "type": "plain_text",
+              "text": "uses the note below; nothing posts",
+              "emoji": true
+            }
+          }
+        ]
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "note",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "note to my claude",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "note",
+        "placeholder": {
+          "type": "plain_text",
+          "text": "e.g. don't mention the prod override",
+          "emoji": true
+        }
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "posts to <https://work.slack.com/archives/C0VEGAN|#veganizer> in riley's thread as *🦉 biscuit* (patient explainer) · read: `migrations/20261102_invoice_runs.sql`, `runs/create.go`"
+        }
+      ]
+    }
+  ]
+}

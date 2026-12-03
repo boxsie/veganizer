@@ -1,0 +1,114 @@
+{
+  "type": "modal",
+  "callback_id": "edit_name",
+  "private_metadata": "{\"channel\": \"C0VEGAN\"}",
+  "title": {
+    "type": "plain_text",
+    "text": "name & icon",
+    "emoji": true
+  },
+  "submit": {
+    "type": "plain_text",
+    "text": "save",
+    "emoji": true
+  },
+  "close": {
+    "type": "plain_text",
+    "text": "cancel",
+    "emoji": true
+  },
+  "blocks": [
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "morgan's claude in <https://work.slack.com/archives/C0VEGAN|#veganizer> · personality: *patient explainer*"
+        }
+      ]
+    },
+    {
+      "type": "input",
+      "block_id": "name",
+      "label": {
+        "type": "plain_text",
+        "text": "display name",
+        "emoji": true
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "shown as the poster on every message in this channel",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "name",
+        "max_length": 80,
+        "initial_value": "biscuit"
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "icon",
+      "label": {
+        "type": "plain_text",
+        "text": "icon emoji",
+        "emoji": true
+      },
+      "hint": {
+        "type": "plain_text",
+        "text": "a slack emoji code, custom ones too",
+        "emoji": true
+      },
+      "element": {
+        "type": "plain_text_input",
+        "action_id": "icon",
+        "max_length": 64,
+        "initial_value": ":owl:"
+      }
+    },
+    {
+      "type": "input",
+      "block_id": "suffix",
+      "optional": true,
+      "label": {
+        "type": "plain_text",
+        "text": "whose claude",
+        "emoji": true
+      },
+      "element": {
+        "type": "checkboxes",
+        "action_id": "suffix",
+        "initial_options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "add \"(morgan's claude)\" after the name",
+              "emoji": true
+            },
+            "value": "on"
+          }
+        ],
+        "options": [
+          {
+            "text": {
+              "type": "plain_text",
+              "text": "add \"(morgan's claude)\" after the name",
+              "emoji": true
+            },
+            "value": "on"
+          }
+        ]
+      }
+    },
+    {
+      "type": "context",
+      "elements": [
+        {
+          "type": "mrkdwn",
+          "text": "preview · 🦉 *biscuit (morgan's claude)* `APP` 14:21"
+        }
+      ]
+    }
+  ]
+}
